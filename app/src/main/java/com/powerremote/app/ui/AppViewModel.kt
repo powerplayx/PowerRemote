@@ -16,6 +16,9 @@ import com.powerremote.app.data.IrPreset
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.IrSignal
 import com.powerremote.app.data.TvDevice
+import com.powerremote.app.bt.BluetoothHidRemote
+import com.powerremote.app.bt.BluetoothRemoteKey
+import com.powerremote.app.bt.BluetoothRemoteState
 import com.powerremote.app.ir.BridgeInfo
 import com.powerremote.app.ir.IrBridgeClient
 import com.powerremote.app.ir.IrBridgeException
@@ -50,12 +53,13 @@ sealed interface Screen {
     data object Tvs : Screen
     data object IrRemotes : Screen
     data object Learn : Screen
+    data object Bluetooth : Screen
     data object Settings : Screen
     data class TvRemote(val tvId: String) : Screen
     data class IrRemoteDetail(val remoteId: String) : Screen
 }
 
-enum class Tab { HOME, TVS, IR, LEARN }
+enum class Tab { HOME, TVS, IR, LEARN, BLUETOOTH }
 
 data class NavState(
     val stack: List<Screen> = listOf(Screen.Home),
@@ -67,6 +71,7 @@ data class NavState(
             Screen.Tvs, is Screen.TvRemote -> Tab.TVS
             Screen.IrRemotes, is Screen.IrRemoteDetail -> Tab.IR
             Screen.Learn -> Tab.LEARN
+            Screen.Bluetooth -> Tab.BLUETOOTH
             Screen.Settings -> Tab.HOME
         }
 }
@@ -140,6 +145,7 @@ data class UiState(
     val localNetworkRequired: Boolean = false,
     val localNetworkGranted: Boolean = true,
     val emitterAvailable: Boolean = false,
+    val bluetooth: BluetoothRemoteState = BluetoothRemoteState(),
 )
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
@@ -148,6 +154,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val bridgeClient = IrBridgeClient()
     private val transmitter = IrTransmitter(application, bridgeClient)
     private val acPresetStore = AcPresetStore(application)
+    private val bluetoothRemote = BluetoothHidRemote(application)
 
     private val localNetworkRequired = Build.VERSION.SDK_INT >= 37
     private val _ui = MutableStateFlow(
@@ -182,6 +189,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (savedBridge.isNotBlank()) {
             checkBridge(savedBridge)
         }
+        viewModelScope.launch {
+            bluetoothRemote.state.collect { state ->
+                _ui.update { it.copy(bluetooth = state) }
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -212,6 +224,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setTheme(theme: AppTheme) {
         updateApp { it.copy(theme = theme) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Bluetooth HID remote
+    // ---------------------------------------------------------------------
+
+    fun refreshBluetooth() {
+        bluetoothRemote.refresh()
+    }
+
+    fun startBluetoothRemote() {
+        bluetoothRemote.start()
+    }
+
+    fun stopBluetoothRemote() {
+        bluetoothRemote.stop()
+    }
+
+    fun sendBluetoothKey(key: BluetoothRemoteKey) {
+        if (!bluetoothRemote.tap(key)) {
+            showMessage("No Bluetooth host is connected.")
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -840,6 +874,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         activeClientJob?.cancel()
         activeClient?.disconnect()
         activeClient = null
+        bluetoothRemote.close()
         super.onCleared()
     }
 

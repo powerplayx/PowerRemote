@@ -231,7 +231,7 @@ private fun HeroCard(
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pill(
-                    text = "WI-FI + INFRARED",
+                    text = "WI-FI + IR + BLUETOOTH",
                     color = PrColors.Cyan,
                     background = PrColors.Cyan.copy(alpha = 0.14f),
                     leadingIcon = Icons.Rounded.Bolt,
@@ -248,7 +248,7 @@ private fun HeroCard(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Control Android TV over Wi-Fi, replace your infrared remotes, and teach PowerRemote any signal you own.",
+                text = "Control Android TV over Wi-Fi, replace your infrared remotes, or turn this phone into a Bluetooth HID remote.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = PrColors.TextSecondary,
             )

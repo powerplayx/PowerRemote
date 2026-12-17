@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.SettingsRemote
@@ -46,11 +47,12 @@ private val bottomTabs = listOf(
     BottomTab(Tab.HOME, Screen.Home, "Home", Icons.Rounded.Home),
     BottomTab(Tab.TVS, Screen.Tvs, "Android TV", Icons.Rounded.Tv),
     BottomTab(Tab.IR, Screen.IrRemotes, "IR", Icons.Rounded.SettingsRemote),
+    BottomTab(Tab.BLUETOOTH, Screen.Bluetooth, "Bluetooth", Icons.Rounded.Bluetooth),
     BottomTab(Tab.LEARN, Screen.Learn, "Learn", Icons.Rounded.Sensors),
 )
 
 private fun Screen.showsBottomBar(): Boolean = when (this) {
-    Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Learn -> true
+    Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Bluetooth, Screen.Learn -> true
     Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
 }
 
@@ -157,6 +159,10 @@ fun PowerRemoteApp(
                                 ui = ui,
                                 viewModel = viewModel,
                                 onOpenSettings = { viewModel.navigate(Screen.Settings) },
+                            )
+                            Screen.Bluetooth -> BluetoothRemoteScreen(
+                                ui = ui,
+                                viewModel = viewModel,
                             )
                             Screen.Settings -> SettingsScreen(
                                 ui = ui,

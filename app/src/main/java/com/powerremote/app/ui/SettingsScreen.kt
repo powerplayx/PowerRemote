@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.powerremote.app.BuildConfig
 import com.powerremote.app.data.AppTheme
+import com.powerremote.app.bt.BluetoothRemoteStage
 
 @Composable
 fun SettingsScreen(
@@ -102,6 +104,40 @@ fun SettingsScreen(
                         },
                         statusText = if (ui.emitterAvailable) "Available" else "Not detected",
                         statusColor = if (ui.emitterAvailable) PrColors.Green else PrColors.Amber,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    val bluetooth = ui.bluetooth
+                    HardwareRow(
+                        icon = Icons.Rounded.Bluetooth,
+                        title = "Bluetooth remote",
+                        subtitle = when (bluetooth.stage) {
+                            BluetoothRemoteStage.CHECKING -> "Checking Bluetooth HID support…"
+                            BluetoothRemoteStage.UNSUPPORTED -> bluetooth.message.ifBlank { "Needs Android 9 or newer." }
+                            BluetoothRemoteStage.PERMISSION_REQUIRED -> "Open the Bluetooth tab and allow Nearby devices."
+                            BluetoothRemoteStage.BLUETOOTH_OFF -> "Turn on Bluetooth in the Bluetooth tab."
+                            BluetoothRemoteStage.IDLE -> "Ready to act as a Bluetooth HID remote."
+                            BluetoothRemoteStage.STARTING -> "Registering the Bluetooth HID profile…"
+                            BluetoothRemoteStage.WAITING_FOR_HOST -> "Waiting for a TV or computer to pair."
+                            BluetoothRemoteStage.CONNECTED -> "Connected to ${bluetooth.hostName.ifBlank { "Bluetooth host" }}."
+                            BluetoothRemoteStage.ERROR -> bluetooth.message.ifBlank { "Bluetooth HID couldn't start." }
+                        },
+                        statusText = when (bluetooth.stage) {
+                            BluetoothRemoteStage.CHECKING -> "Checking"
+                            BluetoothRemoteStage.UNSUPPORTED -> "Unsupported"
+                            BluetoothRemoteStage.PERMISSION_REQUIRED -> "Needs permission"
+                            BluetoothRemoteStage.BLUETOOTH_OFF -> "Bluetooth off"
+                            BluetoothRemoteStage.IDLE -> "Ready"
+                            BluetoothRemoteStage.STARTING -> "Starting"
+                            BluetoothRemoteStage.WAITING_FOR_HOST -> "Waiting"
+                            BluetoothRemoteStage.CONNECTED -> "Connected"
+                            BluetoothRemoteStage.ERROR -> "Unavailable"
+                        },
+                        statusColor = when (bluetooth.stage) {
+                            BluetoothRemoteStage.CONNECTED, BluetoothRemoteStage.IDLE -> PrColors.Green
+                            BluetoothRemoteStage.UNSUPPORTED -> PrColors.TextMuted
+                            BluetoothRemoteStage.ERROR -> PrColors.Red
+                            else -> PrColors.Amber
+                        },
                     )
                     Spacer(Modifier.height(12.dp))
                     BridgeStatusRow(bridge = ui.bridge, bridgeUrl = ui.app.bridgeUrl)
