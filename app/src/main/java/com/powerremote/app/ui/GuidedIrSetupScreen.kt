@@ -372,7 +372,7 @@ fun GuidedIrSetupScreen(
                             )
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = "We tried every matching signal in the built-in library. This library covers Samsung, LG and Sony TVs, plus 14 air-conditioner models. You can capture or paste a new signal with the advanced tools.",
+                                text = "We tried every matching signal in the built-in library. This library covers Samsung, LG and Sony TVs, plus 15 air-conditioner models. You can capture or paste a new signal with the advanced tools.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = PrColors.TextSecondary,
                             )
@@ -504,6 +504,6 @@ private fun deviceName(category: DeviceCategory?): String = when (category) {
 
 private fun testInstruction(category: DeviceCategory): String = when (category) {
     DeviceCategory.TV -> "Point the phone at your TV, send the test signal, and watch for the TV to turn on or off."
-    DeviceCategory.AC -> "Make sure the air conditioner is on first. Point the phone at it and send the test signal; it should beep or turn off."
+    DeviceCategory.AC -> "Make sure the air conditioner is on first. Point the phone at it and send the test signal; it should beep and then turn off. A beep alone does not mean the remote is matched."
     else -> "Point the phone at the device and watch for a response."
 }

@@ -14,7 +14,7 @@ class AcAssetTest {
         assertTrue(text.contains("\"ac_daikin_ftxm20m\""))
         assertTrue(text.contains("\"AC_COOL_HI\""))
         assertTrue(text.contains("\"AC_HEAT_HI\""))
-        // Fourteen full-state presets are bundled.
+        // Fourteen captured full-state presets are bundled in the asset.
         val presetCount = Regex("\"brand\":\"[^\"]+\",\"model\":\"[^\"]+\",\"label\":").findAll(text).count()
         assertTrue("expected at least 12 presets but found $presetCount", presetCount >= 12)
     }

@@ -4,14 +4,16 @@ import com.powerremote.app.data.IrSignal
 
 /**
  * Generates complete, repeat-aware mark/space patterns for the IR protocols
- * used by the built-in TV library. Every pattern starts with a mark, ends with
- * a space and is therefore valid both for ConsumerIrManager and the Wi-Fi
- * bridge. Durations are in microseconds.
+ * used by the built-in TV library and the Mitsubishi Heavy air-conditioner
+ * preset. Every pattern starts with a mark, ends with a space and is therefore
+ * valid both for ConsumerIrManager and the Wi-Fi bridge. Durations are in
+ * microseconds.
  */
 object IrProtocols {
     const val NEC_CARRIER = 38_000
     const val SAMSUNG_CARRIER = 38_000
     const val SIRC_CARRIER = 40_000
+    const val MITSUBISHI_HEAVY_88_CARRIER = 38_000
 
     fun nec(
         address: Int,
@@ -82,6 +84,73 @@ object IrProtocols {
             pattern[pattern.lastIndex] += if (frame == repeatCount - 1) 25_000 else 15_000
         }
         return IrSignal(carrierHz = SIRC_CARRIER, pattern = pattern, protocol = "SIRC12")
+    }
+
+    /**
+     * Mitsubishi Heavy 88-bit protocol (MHI-88) as implemented by
+     * IRremoteESP8266 for the RKX502A001C/RKX502A007 remote family and
+     * SRKxxZJ-S / DXK-series air conditioners. The frame is 11 bytes, LSB
+     * first, with a 38 kHz carrier and the signature bytes AD 51 3C D9 26.
+     * Bytes 5, 7 and 9 hold the settings; bytes 6, 8 and 10 are their bitwise
+     * complements.
+     *
+     * Byte 5: bit 1 = vertical swing low bit, bits 2-3 and 6-7 = horizontal
+     * swing, bit 5 = clean.
+     * Byte 7: bits 3-4 = vertical swing high bits, bits 5-7 = fan speed.
+     * Byte 9: bits 0-2 = mode, bit 3 = power, bits 4-7 = temperature - 17.
+     */
+    enum class Mhi88Mode(val bits: Int) {
+        AUTO(0),
+        COOL(1),
+        DRY(2),
+        FAN(3),
+        HEAT(4),
+    }
+
+    enum class Mhi88FanSpeed(val bits: Int) {
+        LOW(2),
+        MEDIUM(3),
+        HIGH(4),
+    }
+
+    fun mitsubishiHeavy88(
+        powerOn: Boolean,
+        mode: Mhi88Mode,
+        fan: Mhi88FanSpeed,
+        temperatureC: Int = 24,
+        verticalSwing: Int = 0,
+    ): IrSignal {
+        val temperature = temperatureC.coerceIn(17, 31) - 17
+        val swing = verticalSwing.coerceIn(0, 7)
+        val bytes = intArrayOf(
+            0xAD, 0x51, 0x3C, 0xD9, 0x26,
+            (swing and 0x01) shl 1,
+            0,
+            ((swing shr 1) and 0x03) shl 3 or (fan.bits shl 5),
+            0,
+            mode.bits or (if (powerOn) 0x08 else 0x00) or (temperature shl 4),
+            0,
+        )
+        bytes[6] = bytes[5].inv() and 0xFF
+        bytes[8] = bytes[7].inv() and 0xFF
+        bytes[10] = bytes[9].inv() and 0xFF
+
+        val pattern = ArrayList<Int>(180)
+        pattern += 3_140
+        pattern += 1_630
+        for (byte in bytes) {
+            for (bit in 0 until 8) {
+                pattern += 370
+                pattern += if ((byte shr bit) and 1 == 1) 420 else 1_220
+            }
+        }
+        pattern += 370
+        pattern += 100_000
+        return IrSignal(
+            carrierHz = MITSUBISHI_HEAVY_88_CARRIER,
+            pattern = pattern,
+            protocol = "MHI-88",
+        ).normalized()
     }
 }
 

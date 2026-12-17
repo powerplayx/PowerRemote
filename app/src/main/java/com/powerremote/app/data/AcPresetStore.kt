@@ -1,22 +1,24 @@
 package com.powerremote.app.data
 
 import android.content.Context
+import com.powerremote.app.ir.IrAcPresets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Loads the bundled air-conditioner raw-state library. Air conditioners send
- * their complete state in every frame, so these presets are captured raw
- * signals (power off, dry, cool high/low, heat high/low) rather than short
- * NEC-style key codes.
+ * Loads the bundled air-conditioner raw-state library plus the small set of
+ * protocol-generated AC remotes. Air conditioners send their complete state in
+ * every frame, so each button sends a power-off, dry, cool or heat state rather
+ * than a short NEC-style key code.
  */
 class AcPresetStore(private val context: Context) {
     suspend fun load(): List<IrPreset> = withContext(Dispatchers.IO) {
-        runCatching {
+        val captured = runCatching {
             val raw = context.assets.open(ASSET_NAME).bufferedReader(Charsets.UTF_8).use { it.readText() }
             parse(raw)
         }.getOrDefault(emptyList())
+        captured + IrAcPresets.protocolPresets()
     }
 
     private fun parse(raw: String): List<IrPreset> {

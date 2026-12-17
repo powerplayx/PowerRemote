@@ -9,6 +9,7 @@ PowerRemote is licensed under the **GNU General Public License v3.0** (see `LICE
 - **Files:** `app/src/main/assets/ir_presets.json` contains raw signal captures for 14 air-conditioner models selected from the `ac.ir` universal remote asset in the [flipperdevices/flipperzero-firmware](https://github.com/flipperdevices/flipperzero-firmware) repository (dev branch at the time of writing).
 - **License:** GNU General Public License v3.0. The asset is distributed here under the same license; the full PowerRemote source is provided alongside this notice. Flipper Zero and Flipper Devices are trademarks of their respective owner; PowerRemote is not affiliated with or endorsed by Flipper Devices.
 - **Changes:** Signals were extracted from Flipper IR files, decoded into JSON (microsecond timings), and renamed into the PowerRemote library. No signal timings were altered apart from normalising odd-length captures in the app at playback time.
+- **Not included:** the separately generated **Mitsubishi Heavy Jet Flow** preset is implemented in `ir/IrProtocols.kt` and `ir/IrAcPresets.kt`; it is not part of the Flipper asset.
 
 ## Protocol documentation and code references
 
@@ -22,6 +23,7 @@ PowerRemote's TV implementation is original Kotlin code. Its wire-level behaviou
 
 - **Tasmota docs, "Codes for IR Remotes"** — tabulated Samsung and LG TV remote codes used to cross-check the Samsung32 and NEC presets: <https://tasmota.github.io/docs/Codes-for-IR-Remotes/>
 - **IRremoteESP8266** by crankyoldgit — protocol timing conventions, the `resultToRawArray` behaviour that informed the bridge firmware's capture format, and the bridge firmware library: <https://github.com/crankyoldgit/IRremoteESP8266>
+- **Mitsubishi Heavy 88-bit protocol** — timing constants, 11-byte state layout and the RKX502A001C/RKX502A007 remote-family mapping were referenced from [IRremoteESP8266's `ir_MitsubishiHeavy.h` / `ir_MitsubishiHeavy.cpp`](https://github.com/crankyoldgit/IRremoteESP8266/blob/master/src/ir_MitsubishiHeavy.cpp). The unit test's 88-bit example (`AD 51 3C D9 26 02 FD 70 8F 79 86`) comes from the captured DXK12Z6-W / RKX502A007P report in [IRremoteESP8266 issue #2037](https://github.com/crankyoldgit/IRremoteESP8266/issues/2037). IRremoteESP8266 is licensed under LGPL-2.1; PowerRemote's Kotlin encoder is an independent implementation of the documented protocol timings and byte layout, not a copy of its source code.
 - Sony SIRC12 command assignments follow widely published Sony IR tables (power, volume, channel, navigation, input, home).
 - The Samsung/LG/Sony presets encode protocol frames at add time; only the protocol tables and command values are referenced, not any third-party source code.
 

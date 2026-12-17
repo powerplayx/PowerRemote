@@ -214,7 +214,7 @@ fun IrRemotesScreen(
         }
         item {
             Text(
-                text = "TV presets: Samsung32, NEC and SIRC12 protocol tables. Air-conditioner presets: full-state raw captures from the open Flipper universal AC asset.",
+                text = "TV presets: Samsung32, NEC and SIRC12 protocol tables. Air-conditioner presets: full-state protocol and captured signals, including the open Flipper universal AC asset.",
                 style = MaterialTheme.typography.labelSmall,
                 color = PrColors.TextMuted,
                 modifier = Modifier.padding(top = 6.dp),
@@ -954,7 +954,7 @@ private fun AcPad(buttons: List<IrButton>, onPress: (IrButton) -> Unit) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Air conditioner states", style = MaterialTheme.typography.titleMedium, color = PrColors.TextPrimary)
                         Text(
-                            "Each button sends the complete captured state. Give the unit a second between presses.",
+                            "Each button sends the complete state. Give the unit a second between presses.",
                             style = MaterialTheme.typography.bodySmall,
                             color = PrColors.TextMuted,
                         )
