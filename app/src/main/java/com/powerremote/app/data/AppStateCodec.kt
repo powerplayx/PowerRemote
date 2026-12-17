@@ -19,6 +19,7 @@ object AppStateCodec {
         }
         root.put("bridgeUrl", state.bridgeUrl)
         root.put("preferBridge", state.preferBridge)
+        root.put("theme", state.theme.name)
         root.put("tvs", JSONArray().apply { state.tvs.forEach { put(encodeTv(it)) } })
         root.put("remotes", JSONArray().apply { state.remotes.forEach { put(encodeRemote(it)) } })
         return root.toString()
@@ -42,6 +43,8 @@ object AppStateCodec {
                 identity = identity,
                 bridgeUrl = root.optString("bridgeUrl").trim(),
                 preferBridge = root.optBoolean("preferBridge", false),
+                theme = AppTheme.entries.firstOrNull { it.name == root.optString("theme") }
+                    ?: AppTheme.BLUE,
             )
         }.getOrElse { AppState() }
     }

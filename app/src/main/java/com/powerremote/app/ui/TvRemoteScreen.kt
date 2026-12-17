@@ -249,7 +249,7 @@ private fun TvRemotePadCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
         borderColor = PrColors.Border,
-        brush = Brush.verticalGradient(listOf(Color(0xFF121E30), Color(0xFF0A111C))),
+        brush = Brush.verticalGradient(listOf(PrColors.PadStart, PrColors.PadEnd)),
         contentPadding = PaddingValues(16.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -428,7 +428,7 @@ private fun DPad(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFF18273C), Color(0xFF0A121E))))
+            .background(Brush.radialGradient(listOf(PrColors.DpadStart, PrColors.DpadEnd)))
             .border(1.dp, PrColors.BorderStrong, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -478,7 +478,7 @@ private fun DPad(
                 .clip(CircleShape)
                 .background(
                     if (enabled) {
-                        Brush.linearGradient(listOf(PrColors.Cyan, Color(0xFF2AA7D8)))
+                        Brush.linearGradient(listOf(PrColors.Cyan, PrColors.CyanDeep))
                     } else {
                         Brush.linearGradient(listOf(PrColors.SurfaceRaised, PrColors.Surface))
                     },

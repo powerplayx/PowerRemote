@@ -51,6 +51,7 @@ import com.powerremote.app.data.TvDevice
 import com.powerremote.app.tv.TvConnectionStatus
 import com.powerremote.app.tv.TvKeys
 
+@Composable
 fun tvStatusLabel(ui: UiState, tvId: String): Pair<String, Color> {
     val session = ui.tvSession
     if (session.tvId != tvId) return "Paired" to PrColors.TextMuted
@@ -223,7 +224,7 @@ private fun HeroCard(
         shape = RoundedCornerShape(30.dp),
         borderColor = PrColors.Cyan.copy(alpha = 0.28f),
         brush = Brush.linearGradient(
-            colors = listOf(Color(0xFF0C2B3D), Color(0xFF101B2E), Color(0xFF0B111C)),
+            colors = listOf(PrColors.HeroStart, PrColors.HeroMid, PrColors.HeroEnd),
         ),
         contentPadding = PaddingValues(22.dp),
     ) {

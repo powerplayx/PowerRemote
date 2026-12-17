@@ -665,7 +665,7 @@ private fun IrTvPadCard(
     GlowCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
-        brush = Brush.verticalGradient(listOf(Color(0xFF121E30), Color(0xFF0A111C))),
+        brush = Brush.verticalGradient(listOf(PrColors.PadStart, PrColors.PadEnd)),
         contentPadding = PaddingValues(16.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -830,7 +830,7 @@ private fun IrDPad(
         modifier = Modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(Color(0xFF18273C), Color(0xFF0A121E))))
+            .background(Brush.radialGradient(listOf(PrColors.DpadStart, PrColors.DpadEnd)))
             .border(1.dp, PrColors.BorderStrong, CircleShape),
         contentAlignment = Alignment.Center,
     ) {

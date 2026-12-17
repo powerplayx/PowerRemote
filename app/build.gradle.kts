@@ -1,3 +1,5 @@
+import java.util.Locale
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,12 +8,15 @@ plugins {
 val buildNumberText = providers.gradleProperty("buildNumber").orNull
     ?: System.getenv("BUILD_NUMBER")
     ?: rootProject.file("build-number.txt").let { file ->
-        if (file.isFile) file.readText().trim() else "1"
-    }.ifBlank { "1" }
-val buildNumber = maxOf(1, buildNumberText.toIntOrNull() ?: 1)
-// Version scheme: 0.6 + build number as SemVer-style build metadata
-// (build 1 -> "0.6+1", build 2 -> "0.6+2"). versionCode stays the integer build.
-val computedVersionName = "0.6+$buildNumber"
+        if (file.isFile) file.readText().trim() else "0"
+    }.ifBlank { "0" }
+val buildNumber = (buildNumberText.toIntOrNull() ?: 0).coerceAtLeast(0)
+// Version scheme: 0.71 + build / 100, shown with two decimals.
+// build 0 -> 0.71, build 1 -> 0.72, ..., build 29 -> 1.00, build 30 -> 1.01.
+val versionHundredths = 71 + buildNumber
+val computedVersionName = String.format(Locale.US, "%d.%02d", versionHundredths / 100, versionHundredths % 100)
+// The previous 0.6+1 release used versionCode 1; this lineage starts at 2.
+val computedVersionCode = 2 + buildNumber
 
 android {
     namespace = "com.powerremote.app"
@@ -23,7 +28,7 @@ android {
         applicationId = "com.powerremote.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = buildNumber
+        versionCode = computedVersionCode
         versionName = computedVersionName
     }
 

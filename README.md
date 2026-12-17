@@ -2,7 +2,7 @@
 
 **One dark, focused Android app for Android TV over Wi-Fi and universal infrared.**
 
-[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.6+1** (build 1)
+[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.71** (build 0)
 
 PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, and learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input.
 
@@ -16,7 +16,7 @@ PowerRemote pairs with Android TV / Google TV devices using the Android TV Remot
 | --- | --- |
 | Android TV control over Wi-Fi | Native Android TV Remote v2 client: mDNS discovery + manual IP pairing, TLS with a generated client identity, 6-character code entry, D-pad, volume/channel, transport keys, quick app links, TV keyboard text input, live power and volume feedback. |
 | Infrared universal remote | Built-in `ConsumerIrManager` transmitter for phones with an IR blaster, a bundled library of TV and air-conditioner presets, plus a Wi-Fi IR bridge transport for phones without one. |
-| Dark theme | Entire UI is a single inky, Material 3 dark theme with cyan / amber / violet accents, edge-to-edge layout and a custom adaptive icon. |
+| Blue / Dark theme | Two low-light Material 3 themes: **Blue** (deep navy with electric-blue accents) or **Dark** (graphite black with cool-blue accents), switchable in Settings → Appearance. Edge-to-edge layout and a custom adaptive icon. |
 | Learn custom IR signals | Capture through the companion Wi-Fi IR bridge, or paste alternating microsecond timings / Flipper-style raw blocks. Inspect the pulse train, test it, name it and save it as a button on a new or existing custom remote. |
 
 Extra details:
@@ -24,6 +24,7 @@ Extra details:
 - **Works without an IR blaster.** When no emitter is detected and no bridge is configured, signals are shown as a clearly labelled **Preview only** waveform; the app never pretends a signal was sent.
 - **Pulse-train monitor.** Every press displays the generated carrier frequency, protocol, segment count, duration and a waveform.
 - **Private by design.** No account, no analytics, no cloud relay. Paired TVs, the client key, remotes and learned signals are stored only in the app's private data directory.
+- **Blue and Dark themes.** Pick the look in **Settings → Appearance**; the choice applies instantly and survives restarts.
 - **Android 17 ready.** Targets API 37 and requests the new local-network runtime permission with an in-app explanation.
 
 ## Screenshots
@@ -34,23 +35,23 @@ Extra details:
 
 More: [IR Signal Lab](docs/screenshots/learn.png) · [Settings](docs/screenshots/settings.png) · [IR library](docs/screenshots/ir-library.png) · [TV preset remote](docs/screenshots/ir-remote.png)
 
-Tablet landscape: [Android TV remote on a Xiaomi Pad 5](docs/screenshots/tablet-tv-remote.png)
+Themes: [Blue home](docs/screenshots/home.png) · [Dark home](docs/screenshots/home-dark.png) · [Appearance picker](docs/screenshots/settings-dark.png)
 
 ## Install
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
 
-- `PowerRemote-0.6+1.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
-- `PowerRemote-0.6+1-debug.apk` — debuggable build
+- `PowerRemote-0.71.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
+- `PowerRemote-0.71-debug.apk` — debuggable build
 - `SHA256SUMS.txt` — checksums
 
 Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network shared with the TV for Android TV control, and either a phone with an IR blaster, a Wi-Fi IR bridge, or a TV.
 
 ```powershell
-adb install -r "dist\PowerRemote-0.6+1.apk"
+adb install -r "dist\PowerRemote-0.71.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.6+1.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.71.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -156,14 +157,15 @@ If PowerShell blocks local scripts on your machine, run the script through `powe
 
 ### Versioning
 
-The app version is `0.6` plus the integer build number as SemVer-style build metadata:
+The app version is `0.71` plus the integer build number divided by 100, shown with two decimals:
 
 ```text
-versionName = 0.6 + build        (build 1 -> "0.6+1", build 2 -> "0.6+2", ...)
-versionCode = build
+versionName = 0.71 + build / 100, shown with two decimals
+  (build 0 -> "0.71", build 1 -> "0.72", build 2 -> "0.73", ..., build 29 -> "1.00", build 30 -> "1.01")
+versionCode = 2 + build
 ```
 
-The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt`. APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
+The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `0`, for version `0.71`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
 
 ## Tests and verification
 
@@ -183,17 +185,18 @@ Verified on an Android 17 (API 37) emulator:
 - Pairing against a local mock Android TV with real TLS, self-signed client certificate, live pairing code, connection, key presses, long-press repeats, app launch, text input, volume feedback and ping keep-alive. The TV session stayed connected while idle and delivered commands in order.
 - Wi-Fi IR bridge: status check, transmit request, capture (learn) request, test, save and replay. The mock bridge received the expected 68-segment signal payloads.
 - Persistence across force-stop/restart, and the no-IR-hardware preview path.
+- Version `0.71` (two-decimal versioning plus Blue/Dark themes): installed `versionName=0.71` / `versionCode=2`; switched Blue ↔ Dark in Settings and confirmed the choice survived force-stop/restart; Home, Android TV, IR, AC, Learn and Settings screens rendered correctly.
 
-Verified on a physical **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR emitter):
+Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR emitter), done on `0.6+1` and later updated to `0.71`:
 
-- Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reports `versionName=0.6+1`.
+- Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reported `versionName=0.6+1`; later updated the same tablet to `0.71` through the same route and confirmed `versionName=0.71` / `versionCode=2`.
 - Home, Android TV, IR library, IR remote, IR Signal Lab, IR settings and bridge configuration screens rendered correctly in landscape.
 - Samsung TV preset added and transmitted in **Preview only** mode; manual raw-timing capture, save as a learned button, and test all worked.
 - Wi-Fi IR bridge over the LAN: **Online** status, capture/learn, test and transmit; the mock bridge received a 68-segment `RAW` payload.
 - Android TV paired and controlled over real Wi-Fi against a mock TV on the LAN: live code entry, connection, power/D-pad/OK/volume/channel keys, volume feedback, app shortcut launch and text input all reached the mock TV in order.
 - Force-stop/restart persistence of paired TV, IR remotes, learned signal and bridge settings; no app crashes or ANRs during the walkthrough.
 
-The normal test run executes 27 tests and skips only the opt-in UI fixture.
+The normal test run executes 28 tests and skips only the opt-in UI fixture.
 
 Still not covered by hardware testing in this environment:
 

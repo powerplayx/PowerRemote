@@ -17,8 +17,16 @@ if (-not [int]::TryParse($lastText, [ref]$last) -or $last -lt 0) {
     throw "build-number.txt must contain a non-negative integer (found '$lastText')."
 }
 
-$build = if ($Current) { [Math]::Max(1, $last) } else { $last + 1 }
-$version = "0.6+$build"
+$build = if ($Current) { [Math]::Max(0, $last) } else { $last + 1 }
+# Version scheme: 0.71 + build / 100, shown with two decimals.
+# build 0 -> 0.71, build 1 -> 0.72, ..., build 29 -> 1.00, build 30 -> 1.01.
+$versionHundredths = 71 + $build
+$version = [string]::Format(
+    [Globalization.CultureInfo]::InvariantCulture,
+    '{0}.{1:00}',
+    [int][Math]::Floor($versionHundredths / 100),
+    ($versionHundredths % 100)
+)
 $releaseName = "PowerRemote-$version.apk"
 $debugName = "PowerRemote-$version-debug.apk"
 

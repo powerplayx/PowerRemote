@@ -9,6 +9,11 @@ enum class DeviceCategory(val label: String, val shortLabel: String) {
     CUSTOM("Other", "Other"),
 }
 
+enum class AppTheme(val label: String, val description: String) {
+    BLUE("Blue", "Deep navy with electric-blue accents"),
+    DARK("Dark", "Graphite black with cool-blue accents"),
+}
+
 enum class ButtonKind {
     POWER,
     MUTE,
@@ -130,6 +135,7 @@ data class AppState(
     val identity: ClientIdentity? = null,
     val bridgeUrl: String = "",
     val preferBridge: Boolean = false,
+    val theme: AppTheme = AppTheme.BLUE,
 ) {
     val learnedButtonCount: Int
         get() = remotes.filter { it.custom }.sumOf { remote -> remote.buttons.size }

@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Refresh
@@ -40,12 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.powerremote.app.BuildConfig
+import com.powerremote.app.data.AppTheme
 
 @Composable
 fun SettingsScreen(
@@ -74,6 +78,12 @@ fun SettingsScreen(
                 title = "Settings",
                 subtitle = "Hardware, bridge and privacy",
                 onBack = viewModel::back,
+            )
+        }
+        item {
+            AppearancePicker(
+                selected = ui.app.theme,
+                onSelect = viewModel::setTheme,
             )
         }
         item {
@@ -278,6 +288,100 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun AppearancePicker(
+    selected: AppTheme,
+    onSelect: (AppTheme) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(
+            title = "Appearance",
+            subtitle = "Blue or Dark — both stay easy on the eyes in low light",
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AppTheme.entries.forEach { theme ->
+                ThemeOptionCard(
+                    theme = theme,
+                    selected = selected == theme,
+                    onClick = { onSelect(theme) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeOptionCard(
+    theme: AppTheme,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val preview = paletteFor(theme)
+    GlowCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        borderColor = if (selected) PrColors.Cyan.copy(alpha = 0.7f) else PrColors.Border,
+        brush = Brush.verticalGradient(
+            listOf(
+                if (selected) PrColors.CyanSoft.copy(alpha = 0.55f) else PrColors.SurfaceAlt,
+                PrColors.Surface,
+            ),
+        ),
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ThemeSwatch(preview.ink)
+                    ThemeSwatch(preview.cyan)
+                    ThemeSwatch(preview.violet)
+                }
+                Spacer(Modifier.weight(1f))
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = "Selected",
+                        tint = PrColors.Cyan,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(9.dp))
+            Text(
+                text = theme.label,
+                style = MaterialTheme.typography.titleMedium,
+                color = PrColors.TextPrimary,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = theme.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = PrColors.TextSecondary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThemeSwatch(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(17.dp)
+            .clip(CircleShape)
+            .background(color),
+    )
 }
 
 @Composable

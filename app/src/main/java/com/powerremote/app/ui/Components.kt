@@ -100,21 +100,26 @@ import kotlin.math.sqrt
 /** Layered dark gradient with two soft light blooms; used behind every screen. */
 @Composable
 fun PrBackground(content: @Composable () -> Unit) {
+    val topColor = PrColors.BackgroundTop
+    val middleColor = PrColors.Ink
+    val bottomColor = PrColors.BackgroundBottom
+    val glowCyan = PrColors.Cyan
+    val glowAmber = PrColors.Amber
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to PrColors.BackgroundTop,
-                    0.45f to PrColors.Ink,
-                    1f to PrColors.BackgroundBottom,
+                    0f to topColor,
+                    0.45f to middleColor,
+                    1f to bottomColor,
                 ),
             ),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(PrColors.Cyan.copy(alpha = 0.13f), Color.Transparent),
+                    colors = listOf(glowCyan.copy(alpha = 0.16f), Color.Transparent),
                     center = Offset(size.width * 0.88f, size.height * 0.02f),
                     radius = size.width * 0.72f,
                 ),
@@ -123,7 +128,7 @@ fun PrBackground(content: @Composable () -> Unit) {
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(PrColors.Amber.copy(alpha = 0.07f), Color.Transparent),
+                    colors = listOf(glowAmber.copy(alpha = 0.05f), Color.Transparent),
                     center = Offset(size.width * 0.05f, size.height * 0.46f),
                     radius = size.width * 0.6f,
                 ),
@@ -165,11 +170,16 @@ fun GlowCard(
 /** In-app mark mirroring the adaptive launcher icon: signal arcs over a remote. */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
+    val markCyan = PrColors.Cyan
+    val markBlue = PrColors.BrandEnd
+    val markAmber = PrColors.Amber
+    val markInk = PrColors.Ink
+    val markViolet = PrColors.Violet
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(Brush.linearGradient(listOf(PrColors.Cyan, Color(0xFF5D8BFF)))),
+            .background(Brush.linearGradient(listOf(markCyan, markBlue))),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -177,7 +187,7 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
             val h = this.size.height
             val arcStroke = w * 0.075f
             drawArc(
-                color = PrColors.Amber,
+                color = markAmber,
                 startAngle = 200f,
                 sweepAngle = 140f,
                 useCenter = false,
@@ -186,7 +196,7 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
                 style = Stroke(width = arcStroke, cap = StrokeCap.Round),
             )
             drawArc(
-                color = PrColors.Ink,
+                color = markInk,
                 startAngle = 200f,
                 sweepAngle = 140f,
                 useCenter = false,
@@ -195,29 +205,29 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
                 style = Stroke(width = arcStroke * 0.85f, cap = StrokeCap.Round),
             )
             drawRoundRect(
-                color = PrColors.Ink,
+                color = markInk,
                 topLeft = Offset(w * 0.35f, h * 0.34f),
                 size = Size(w * 0.30f, h * 0.50f),
                 cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
             )
             drawCircle(
-                color = PrColors.Cyan,
+                color = markCyan,
                 radius = w * 0.065f,
                 center = Offset(w * 0.50f, h * 0.53f),
                 style = Stroke(width = w * 0.03f),
             )
             drawCircle(
-                color = PrColors.Amber,
+                color = markAmber,
                 radius = w * 0.028f,
                 center = Offset(w * 0.50f, h * 0.53f),
             )
             drawCircle(
-                color = PrColors.Cyan,
+                color = markCyan,
                 radius = w * 0.022f,
                 center = Offset(w * 0.45f, h * 0.72f),
             )
             drawCircle(
-                color = PrColors.Violet,
+                color = markViolet,
                 radius = w * 0.022f,
                 center = Offset(w * 0.55f, h * 0.72f),
             )
@@ -345,6 +355,7 @@ fun Pill(
     }
 }
 
+@Composable
 fun categoryAccent(category: DeviceCategory): Color = when (category) {
     DeviceCategory.TV -> PrColors.Cyan
     DeviceCategory.AC -> Color(0xFF7DD3FC)

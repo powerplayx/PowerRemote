@@ -33,6 +33,7 @@ class AppStateCodecTest {
             identity = ClientIdentity(certPem = "-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----", keyPem = "KEY"),
             bridgeUrl = "http://192.168.1.50:8080",
             preferBridge = true,
+            theme = AppTheme.DARK,
         )
 
         val decoded = AppStateCodec.decode(AppStateCodec.encode(state))
@@ -42,6 +43,7 @@ class AppStateCodecTest {
         assertEquals(signal.pattern, decoded.remotes.single().buttons.first().signal.pattern)
         assertEquals(DeviceCategory.AC, decoded.remotes.single().category)
         assertTrue(decoded.preferBridge)
+        assertEquals(AppTheme.DARK, decoded.theme)
     }
 
     @Test
@@ -54,5 +56,11 @@ class AppStateCodecTest {
         assertEquals(AppState(), AppStateCodec.decode(null))
         assertEquals(AppState(), AppStateCodec.decode(""))
         assertEquals(AppState(), AppStateCodec.decode("{not json"))
+    }
+
+    @Test
+    fun olderSavedStateWithoutThemeDefaultsToBlue() {
+        val legacy = """{"version":1,"bridgeUrl":"","preferBridge":false,"tvs":[],"remotes":[]}"""
+        assertEquals(AppTheme.BLUE, AppStateCodec.decode(legacy).theme)
     }
 }

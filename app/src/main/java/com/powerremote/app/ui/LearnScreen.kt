@@ -292,7 +292,7 @@ private fun LearnIntroCard() {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         borderColor = PrColors.Violet.copy(alpha = 0.28f),
-        brush = Brush.linearGradient(listOf(Color(0xFF1A1832), Color(0xFF0E1B2B), Color(0xFF0A111C))),
+        brush = Brush.linearGradient(listOf(PrColors.VioletSoft, PrColors.SurfaceAlt, PrColors.Surface)),
         contentPadding = PaddingValues(20.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -357,10 +357,11 @@ private fun ListeningCard(onCancel: () -> Unit) {
                     animationSpec = infiniteRepeatable(tween(1_700, delayMillis = 850), RepeatMode.Restart),
                     label = "listen-wave-2",
                 )
+                val pulseColor = PrColors.Violet
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     listOf(first, second).forEach { progress ->
                         drawCircle(
-                            color = PrColors.Violet.copy(alpha = (1f - progress) * 0.45f),
+                            color = pulseColor.copy(alpha = (1f - progress) * 0.45f),
                             radius = size.minDimension * 0.17f + size.minDimension * 0.33f * progress,
                             style = Stroke(width = 2.dp.toPx()),
                         )
@@ -681,7 +682,7 @@ private fun SaveSignalCard(
     GlowCard(
         modifier = Modifier.fillMaxWidth(),
         borderColor = PrColors.Violet.copy(alpha = 0.3f),
-        brush = Brush.verticalGradient(listOf(Color(0xFF171A34), Color(0xFF0D1522))),
+        brush = Brush.verticalGradient(listOf(PrColors.VioletSoft, PrColors.Surface)),
         contentPadding = PaddingValues(18.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

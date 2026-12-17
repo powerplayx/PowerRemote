@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.powerremote.app.data.AcPresetStore
+import com.powerremote.app.data.AppTheme
 import com.powerremote.app.data.AppRepository
 import com.powerremote.app.data.AppState
 import com.powerremote.app.data.ButtonKind
@@ -207,6 +208,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _ui.update { state ->
             if (state.message?.id == id) state.copy(message = null) else state
         }
+    }
+
+    fun setTheme(theme: AppTheme) {
+        updateApp { it.copy(theme = theme) }
     }
 
     // ---------------------------------------------------------------------

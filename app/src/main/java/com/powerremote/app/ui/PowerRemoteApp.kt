@@ -59,8 +59,8 @@ fun PowerRemoteApp(
     viewModel: AppViewModel,
     onRequestLocalNetwork: () -> Unit,
 ) {
-    PowerRemoteTheme {
-        val ui by viewModel.ui.collectAsState()
+    val ui by viewModel.ui.collectAsState()
+    PowerRemoteTheme(theme = ui.app.theme) {
         val snackbarHostState = remember { SnackbarHostState() }
 
         LaunchedEffect(ui.message?.id) {
@@ -99,7 +99,7 @@ fun PowerRemoteApp(
                             if (ui.nav.current.showsBottomBar()) {
                                 HorizontalDivider(color = PrColors.Border.copy(alpha = 0.7f))
                                 NavigationBar(
-                                    containerColor = Color(0xFF09101B),
+                                    containerColor = PrColors.NavBar,
                                     tonalElevation = 0.dp,
                                 ) {
                                     bottomTabs.forEach { item ->
