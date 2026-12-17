@@ -34,6 +34,8 @@ Extra details:
 
 More: [IR Signal Lab](docs/screenshots/learn.png) · [Settings](docs/screenshots/settings.png) · [IR library](docs/screenshots/ir-library.png) · [TV preset remote](docs/screenshots/ir-remote.png)
 
+Tablet landscape: [Android TV remote on a Xiaomi Pad 5](docs/screenshots/tablet-tv-remote.png)
+
 ## Install
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
@@ -48,7 +50,7 @@ Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network share
 adb install -r "dist\PowerRemote-0.6+1.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.6+1.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -182,9 +184,18 @@ Verified on an Android 17 (API 37) emulator:
 - Wi-Fi IR bridge: status check, transmit request, capture (learn) request, test, save and replay. The mock bridge received the expected 68-segment signal payloads.
 - Persistence across force-stop/restart, and the no-IR-hardware preview path.
 
+Verified on a physical **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR emitter):
+
+- Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reports `versionName=0.6+1`.
+- Home, Android TV, IR library, IR remote, IR Signal Lab, IR settings and bridge configuration screens rendered correctly in landscape.
+- Samsung TV preset added and transmitted in **Preview only** mode; manual raw-timing capture, save as a learned button, and test all worked.
+- Wi-Fi IR bridge over the LAN: **Online** status, capture/learn, test and transmit; the mock bridge received a 68-segment `RAW` payload.
+- Android TV paired and controlled over real Wi-Fi against a mock TV on the LAN: live code entry, connection, power/D-pad/OK/volume/channel keys, volume feedback, app shortcut launch and text input all reached the mock TV in order.
+- Force-stop/restart persistence of paired TV, IR remotes, learned signal and bridge settings; no app crashes or ANRs during the walkthrough.
+
 The normal test run executes 27 tests and skips only the opt-in UI fixture.
 
-Not covered by hardware testing in this environment:
+Still not covered by hardware testing in this environment:
 
 - A physical Android TV / Google TV (the protocol was validated against a mock peer built from the public protocol description; pairing with real firmware can vary by TV model/firmware).
 - A phone with a working built-in IR emitter or an actual ESP32 bridge. Pattern generation, bridge wire format and the emit path are implemented and unit-tested, but the hardware-specific transmission was not physically observed.
