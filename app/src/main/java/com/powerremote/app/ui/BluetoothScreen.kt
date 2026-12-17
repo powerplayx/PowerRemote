@@ -655,13 +655,13 @@ private fun BluetoothTouchpadControls(
                     modifier = Modifier.weight(1f),
                 )
                 SecondaryButton(
-                    text = "Right",
-                    onClick = { onClick(BluetoothMouseButton.RIGHT) },
+                    text = "Middle",
+                    onClick = { onClick(BluetoothMouseButton.MIDDLE) },
                     modifier = Modifier.weight(1f),
                 )
                 SecondaryButton(
-                    text = "Middle",
-                    onClick = { onClick(BluetoothMouseButton.MIDDLE) },
+                    text = "Right",
+                    onClick = { onClick(BluetoothMouseButton.RIGHT) },
                     modifier = Modifier.weight(1f),
                 )
             }

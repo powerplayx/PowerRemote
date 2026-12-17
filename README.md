@@ -2,7 +2,7 @@
 
 **One dark, focused Android app for Android TV over Wi-Fi, universal infrared, Bluetooth HID remotes, and NFC tag reading.**
 
-[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.77** (build 6)
+[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.78** (build 7)
 
 PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input, can act as a standard Bluetooth HID keyboard, media remote and touchpad for TVs, consoles and computers, and reads NDEF NFC tags on NFC-capable phones.
 
@@ -16,7 +16,7 @@ PowerRemote pairs with Android TV / Google TV devices using the Android TV Remot
 | --- | --- |
 | Android TV control over Wi-Fi | Native Android TV Remote v2 client: mDNS discovery + manual IP pairing, TLS with a generated client identity, 6-character code entry, D-pad, volume/channel, transport keys, quick app links, TV keyboard text input, live power and volume feedback. |
 | Infrared universal remote | Built-in `ConsumerIrManager` transmitter for phones with an IR blaster, a bundled library of TV and air-conditioner presets, plus a Wi-Fi IR bridge transport for phones without one. |
-| Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, left/right/middle clicks and two-finger scrolling. An editable device name controls what the TV/PC shows while pairing. No app is needed on the target device. |
+| Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, Left/Middle/Right buttons and two-finger scrolling. An editable device name controls what the TV/PC shows while pairing. No app is needed on the target device. |
 | NFC tag reader | On NFC-capable devices, read NDEF tags: UID, detected technologies and text, link, MIME and external records. Read-only; tags are never written, formatted or erased. The NFC tab stays in the bottom bar and is disabled without NFC hardware. |
 | Hardware-group navigation | The bottom bar is grouped by hardware: **Wi-Fi**, **IR**, **Bluetooth** and **NFC**, plus Home. **Learn** is reached from the IR group (the Learn pill in the IR header) rather than a separate tab. Groups the phone cannot use stay in the bar but are disabled (dimmed, not tappable): IR without an emitter or bridge, NFC without NFC hardware. |
 | Portrait-only interface | `MainActivity` is locked with `android:screenOrientation="portrait"`, so the app stays upright when the device is rotated. Android 17+ may ignore this restriction on large displays (smallest width > 600dp) for apps targeting API 37+, and the app then follows the system orientation. |
@@ -30,6 +30,7 @@ Extra details:
 - **Private by design.** No account, no analytics, no cloud relay. Paired TVs, the client key, remotes and learned signals are stored only in the app's private data directory.
 - **Blue and Dark themes.** Pick the look in **Settings → Appearance**; the choice applies instantly and survives restarts.
 - **Bluetooth HID remote.** On Android 9+, open the **Bluetooth** tab to register the phone as a standard Bluetooth keyboard/media remote or HID mouse, pair it from the TV/PC's Bluetooth settings, then control the D-pad, media keys, volume, channel, power or the Touchpad. **Set name** changes the phone name shown while pairing. Android 8.0/8.1 devices keep Wi-Fi and IR control.
+- **Touchpad button order.** The mouse buttons under the touchpad are arranged **Left, Middle, Right**.
 - **NFC tag reading.** On devices with NFC, the NFC tab reads NDEF tags and displays text, links, MIME and external records together with the tag UID and technologies. No data is sent anywhere and tags are never modified.
 - **Hardware menus stay put.** The bottom bar always shows Home, Wi-Fi, IR, Bluetooth and NFC. When this phone cannot use IR (no emitter and no bridge) or lacks NFC hardware, that tab stays visible but is dimmed and does nothing. The Home **IR library** and **Learn IR** shortcuts are disabled the same way; the Home IR remotes section is still shown only when IR is available. Configure a bridge under Settings and those controls become active; removing the bridge while on an IR screen returns you to Home and re-disables IR.
 - **Always portrait.** The app is locked to portrait and does not rotate into landscape. On Android 17+ tablets and other large displays, the platform may ignore this lock for apps targeting API 37+.
@@ -51,17 +52,17 @@ The NFC reader is not pictured because the emulator used for screenshots has no 
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
 
-- `PowerRemote-0.77.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
-- `PowerRemote-0.77-debug.apk` — debuggable build
+- `PowerRemote-0.78.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
+- `PowerRemote-0.78-debug.apk` — debuggable build
 - `SHA256SUMS.txt` — checksums
 
 Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network shared with the TV for Android TV control, and either a phone with an IR blaster, a Wi-Fi IR bridge, or a TV. Bluetooth remote control additionally requires **Android 9 (API 28)** and a TV/PC/console that accepts standard Bluetooth HID keyboards or remotes. NFC tag reading requires NFC hardware and NFC turned on.
 
 ```powershell
-adb install -r "dist\PowerRemote-0.77.apk"
+adb install -r "dist\PowerRemote-0.78.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.77.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.78.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -99,7 +100,7 @@ Android 9 introduced the `BluetoothHidDevice` profile, which lets an app present
 1. Open the **Bluetooth** tab. Tap **Allow Bluetooth access** if prompted, then **Turn on Bluetooth**.
 2. Tap **Start Bluetooth remote**. The app registers a HID keyboard + consumer-control device and waits for a host.
 3. Tap **Make discoverable**. On the TV, console or computer, open Bluetooth settings and pair with the phone name shown in the app.
-4. Once connected, choose **Remote** or **Touchpad**. Remote mode has power, home, back, menu, D-pad with OK, volume and channel rockers, and playback/mute keys. Touchpad mode sends relative pointer movement (drag to move, tap for left click, two-finger tap for right click, two-finger drag to scroll) plus left/right/middle buttons. Tap **Stop remote** to release the HID profile.
+4. Once connected, choose **Remote** or **Touchpad**. Remote mode has power, home, back, menu, D-pad with OK, volume and channel rockers, and playback/mute keys. Touchpad mode sends relative pointer movement (drag to move, tap for left click, two-finger tap for right click, two-finger drag to scroll) plus the **Left**, **Middle** and **Right** buttons in that order. Tap **Stop remote** to release the HID profile.
 
 The descriptor exposes report 1 as an 8-byte keyboard report, report 2 as a 16-bit consumer-control report (volume, media, channel, home and power) and report 3 as a 4-byte relative mouse report (buttons, X, Y, wheel). D-pad directions, OK, Back and Menu use standard keyboard usages. No app or driver is required on the TV/PC. Support varies by target firmware: some TVs only accept their own brand's Bluetooth remote, in which case use **Android TV** over Wi-Fi or **IR**.
 
@@ -213,7 +214,7 @@ versionName = 0.71 + build / 100, shown with two decimals
 versionCode = 2 + build
 ```
 
-The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `6`, for version `0.77`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
+The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `7`, for version `0.78`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
 
 ## Tests and verification
 
@@ -243,6 +244,7 @@ Verified on an Android 17 (API 37) emulator:
 - Version `0.75`: navigation is grouped by hardware. On the Android 17 emulator the tabs were Home, Wi-Fi and Bluetooth without IR or NFC; configuring a bridge restored the IR tab and Home IR/Learn shortcuts. On the Mi 10T Pro the 0.75 release shows all five tabs (Home, Wi-Fi, IR, Bluetooth, NFC). On the Pad 5 the 0.75 release shows Home, Wi-Fi and Bluetooth; adding a bridge restored IR and the Learn pill, Learn opened from IR with a back arrow and no bottom bar, and removing the bridge returned to Home and hid IR.
 - Version `0.76`: unavailable hardware groups are shown and disabled instead of removed. On the emulator all five tabs were present; IR and NFC were disabled and the Home **IR library** / **Learn IR** quick actions were disabled; adding a bridge activated IR and those shortcuts while NFC stayed disabled. On the Mi 10T Pro all five groups were enabled. On the Pad 5 all five tabs were present with IR and NFC disabled; enabling and removing a bridge toggled IR and the Home shortcuts.
 - Version `0.77`: `MainActivity` is locked to portrait; the APK manifest reports `screenOrientation=portrait`. The app rendered at 1080×2400 on the Android 17 emulator. On the Xiaomi Pad 5, with system rotation forced to landscape (launcher 2560×1600), PowerRemote launched and stayed at 1600×2560 portrait.
+- Version `0.78`: the Bluetooth touchpad button row is ordered **Left, Middle, Right**. No Bluetooth HID host was connected, so the connected-state touchpad layout was not rendered during the emulator run.
 
 ### Required real-device checks
 
@@ -253,7 +255,9 @@ Every release is installed and smoke-tested on both of these physical devices be
 
 The `0.77` release was checked on both: installed and launched on the Mi 10T Pro and the Pad 5. On the Pad 5, with the tablet's system rotation forced to landscape (launcher 2560×1600), PowerRemote launched and stayed in portrait at 1600×2560. The Mi 10T Pro's dynamic rotation could not be forced because MIUI blocks shell settings writes and the screen was asleep, but its installed APK manifest reports `screenOrientation=portrait`. NFC tag scanning itself still could not be exercised: no physical NFC tag was available, and the Mi 10T Pro's input-injection restriction prevented opening the NFC screen automatically.
 
-Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 native landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.77`:
+The `0.78` release was installed and launched on both devices. Its only change is the Bluetooth touchpad button order; the connected touchpad controls are shown only while a HID host is connected, and no host was available to exercise that screen on either device.
+
+Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 native landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.78`:
 
 - Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reported `versionName=0.6+1`; later updated the same tablet through `0.71` and `0.73`, confirming the new version strings with the on-device installer.
 - Home, Android TV, IR library, IR remote, IR Signal Lab, IR settings and bridge configuration screens rendered correctly in landscape.
@@ -265,6 +269,7 @@ Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 
 - Hardware groups on `0.75`: installed the release APK; Home showed Home, Wi-Fi and Bluetooth when no IR bridge was present; adding, using and removing a bridge exercised the IR tab, Learn pill, Learn back navigation and IR auto-hide.
 - Hardware groups on `0.76`: all five tabs were present on the no-IR/no-NFC tablet; IR and NFC were disabled and untappable, adding a bridge enabled IR and the Home shortcuts, and removing it returned Home and disabled them again.
 - Portrait lock on `0.77`: with system rotation locked to landscape (launcher rendered 2560×1600), PowerRemote launched and stayed at 1600×2560 portrait.
+- Touchpad layout on `0.78`: installed and launched; the connected-state touchpad layout could not be displayed without a Bluetooth HID host.
 
 The normal test run executes 51 tests and skips only the opt-in UI fixture.
 
@@ -272,7 +277,7 @@ Still not covered by hardware testing in this environment:
 
 - A physical Android TV / Google TV (the protocol was validated against a mock peer built from the public protocol description; pairing with real firmware can vary by TV model/firmware).
 - A phone with a working built-in IR emitter or an actual ESP32 bridge. Pattern generation, bridge wire format and the emit path are implemented and unit-tested, but the hardware-specific transmission was not physically observed.
-- A physical TV, computer or console paired as a Bluetooth HID host. The HID profile registered on the Android 17 emulator and on a Xiaomi Pad 5, but no host was available to complete pairing and verify key/mouse delivery over Bluetooth.
+- A physical TV, computer or console paired as a Bluetooth HID host. The HID profile registered on the Android 17 emulator and on a Xiaomi Pad 5, but no host was available to complete pairing and verify key/mouse delivery or render the connected Touchpad layout over Bluetooth.
 - An end-to-end physical NFC tag scan. The NDEF parser is unit-tested and the NFC tab is enabled on the Mi 10T Pro, but no physical tag was available and MIUI's input-injection restriction prevented opening the NFC reader screen automatically in this environment.
 
 ## Project structure
