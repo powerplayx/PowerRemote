@@ -118,7 +118,7 @@ fun LearnScreen(
         item {
             ScreenHeader(
                 title = "IR Signal Lab",
-                subtitle = "Capture, inspect, and keep any infrared signal",
+                subtitle = "Advanced capture, raw timings and saved signals",
                 onBack = onBack,
             )
         }

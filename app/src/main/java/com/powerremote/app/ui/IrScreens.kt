@@ -105,7 +105,7 @@ fun IrRemotesScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(100.dp))
-                            .clickable(role = Role.Button) { viewModel.navigate(Screen.Learn) },
+                        .clickable(role = Role.Button) { viewModel.navigate(Screen.GuidedIrSetup) },
                     ) {
                         Pill(
                             text = "Learn",
@@ -148,8 +148,8 @@ fun IrRemotesScreen(
                         }
                         Spacer(Modifier.height(14.dp))
                         SecondaryButton(
-                            text = "Learn a custom signal",
-                            onClick = { viewModel.navigate(Screen.Learn) },
+                            text = "Find my remote",
+                            onClick = { viewModel.navigate(Screen.GuidedIrSetup) },
                             icon = Icons.Rounded.Sensors,
                             modifier = Modifier.fillMaxWidth(),
                             contentColor = PrColors.Violet,
@@ -197,7 +197,7 @@ fun IrRemotesScreen(
                         CategoryIcon(category = DeviceCategory.CUSTOM, size = 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Preset library is loading or empty for this category. Learned signals are always available in the Learn screen.",
+                            "Preset library is loading or empty for this category. Learned signals are always available in Advanced IR capture.",
                             style = MaterialTheme.typography.bodySmall,
                             color = PrColors.TextSecondary,
                         )

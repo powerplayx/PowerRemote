@@ -15,6 +15,8 @@ import com.powerremote.app.data.IrButton
 import com.powerremote.app.data.IrPreset
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.IrSignal
+import com.powerremote.app.data.guidedIrSourceKey
+import com.powerremote.app.data.guidedTestButton
 import com.powerremote.app.data.TvDevice
 import com.powerremote.app.bt.BluetoothAccess
 import com.powerremote.app.bt.BluetoothHidRemote
@@ -56,6 +58,7 @@ sealed interface Screen {
     data object Home : Screen
     data object Tvs : Screen
     data object IrRemotes : Screen
+    data object GuidedIrSetup : Screen
     data object Learn : Screen
     data object Bluetooth : Screen
     data object Nfc : Screen
@@ -81,7 +84,7 @@ data class NavState(
         get() = when (current) {
             Screen.Home -> Tab.HOME
             Screen.Tvs, is Screen.TvRemote -> Tab.WIFI
-            Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.Learn -> Tab.IR
+            Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.GuidedIrSetup, Screen.Learn -> Tab.IR
             Screen.Bluetooth -> Tab.BLUETOOTH
             Screen.Nfc -> Tab.NFC
             Screen.Settings -> Tab.HOME
@@ -699,6 +702,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun testSignal(label: String, signal: IrSignal, sourceKey: String? = null) {
         transmit(label, signal, null, null, sourceKey)
+    }
+
+    fun testGuidedPreset(presetId: String) {
+        val preset = _ui.value.presets.firstOrNull { it.id == presetId } ?: return
+        val button = preset.guidedTestButton()
+        if (button == null) {
+            showMessage("This remote has no signal available to test.")
+            return
+        }
+        transmit(
+            label = "Test ${preset.name}",
+            signal = button.signal,
+            remoteId = null,
+            buttonId = null,
+            sourceKey = guidedIrSourceKey(preset.id),
+        )
     }
 
     private fun transmit(

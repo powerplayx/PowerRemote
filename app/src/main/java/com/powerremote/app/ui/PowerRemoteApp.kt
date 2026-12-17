@@ -53,7 +53,7 @@ private val bottomTabs = listOf(
 
 private fun Screen.showsBottomBar(): Boolean = when (this) {
     Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Bluetooth, Screen.Nfc -> true
-    Screen.Learn, Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
+    Screen.GuidedIrSetup, Screen.Learn, Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
 }
 
 @Composable
@@ -78,7 +78,7 @@ fun PowerRemoteApp(
         LaunchedEffect(ui.irAvailable, ui.nfcHardwareAvailable, ui.nav.current) {
             if (!ui.irAvailable) {
                 when (ui.nav.current) {
-                    Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.Learn -> viewModel.selectTab(Screen.Home)
+                    Screen.IrRemotes, Screen.GuidedIrSetup, is Screen.IrRemoteDetail, Screen.Learn -> viewModel.selectTab(Screen.Home)
                     else -> Unit
                 }
             }
@@ -176,6 +176,10 @@ fun PowerRemoteApp(
                                 viewModel = viewModel,
                                 onOpenSettings = { viewModel.navigate(Screen.Settings) },
                                 onBack = viewModel::back,
+                            )
+                            Screen.GuidedIrSetup -> GuidedIrSetupScreen(
+                                ui = ui,
+                                viewModel = viewModel,
                             )
                             Screen.Nfc -> NfcScreen(ui = ui)
                             Screen.Bluetooth -> BluetoothRemoteScreen(

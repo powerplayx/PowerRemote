@@ -54,7 +54,7 @@ Pin numbers are at the top of `PowerRemoteIRBridge.ino` (`IR_SEND_PIN`, `IR_RECV
    mDNS: http://powerremote.local:8080
    ```
 5. In PowerRemote, open **Settings → Wi-Fi IR bridge**, enter `192.168.1.50:8080` (or `http://192.168.1.50:8080`) and tap **Save & test**. The status should turn **Online · emitter + learner**.
-6. In the Learn screen (IR tab → **Learn** in the header), press **Start listening**, point a remote at the receiver and press the button you want to capture.
+6. Open **Advanced capture** (IR tab → **Learn** → **Advanced capture**), press **Start listening**, point a remote at the receiver and press the button you want to capture.
 
 ## HTTP API
 

@@ -97,7 +97,7 @@ fun HomeScreen(
                 app = app,
                 onFindTv = openTvTab,
                 onBrowseIr = { viewModel.selectTab(Screen.IrRemotes) },
-                onLearn = { viewModel.navigate(Screen.Learn) },
+                onLearn = { viewModel.navigate(Screen.GuidedIrSetup) },
             )
         }
         if (permissionMissing) {
@@ -114,7 +114,7 @@ fun HomeScreen(
             QuickActions(
                 onFindTv = openTvTab,
                 onBrowseIr = { viewModel.selectTab(Screen.IrRemotes) },
-                onLearn = { viewModel.navigate(Screen.Learn) },
+                onLearn = { viewModel.navigate(Screen.GuidedIrSetup) },
                 showIr = showIr,
             )
         }

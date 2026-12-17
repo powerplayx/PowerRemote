@@ -2,9 +2,9 @@
 
 **One dark, focused Android app for Android TV over Wi-Fi, universal infrared, Bluetooth HID remotes, and NFC tag reading.**
 
-[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.78** (build 7)
+[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.79** (build 8)
 
-PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input, can act as a standard Bluetooth HID keyboard, media remote and touchpad for TVs, consoles and computers, and reads NDEF NFC tags on NFC-capable phones.
+PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, walks through bundled IR test signals step by step to find a working remote, learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input, can act as a standard Bluetooth HID keyboard, media remote and touchpad for TVs, consoles and computers, and reads NDEF NFC tags on NFC-capable phones.
 
 <img src="docs/screenshots/home.png" alt="PowerRemote home screen" width="300" />
 <img src="docs/screenshots/tv-remote.png" alt="Android TV remote" width="300" />
@@ -16,16 +16,18 @@ PowerRemote pairs with Android TV / Google TV devices using the Android TV Remot
 | --- | --- |
 | Android TV control over Wi-Fi | Native Android TV Remote v2 client: mDNS discovery + manual IP pairing, TLS with a generated client identity, 6-character code entry, D-pad, volume/channel, transport keys, quick app links, TV keyboard text input, live power and volume feedback. |
 | Infrared universal remote | Built-in `ConsumerIrManager` transmitter for phones with an IR blaster, a bundled library of TV and air-conditioner presets, plus a Wi-Fi IR bridge transport for phones without one. |
+| Guided IR remote finder | **Find my remote** tests candidate signals from the bundled library step by step. Pick TV or air conditioner, narrow by brand (or choose **I'm not sure**), press **Test signal**, then answer **Did your TV respond?** with **Yes, save** or **No, try next**. If nothing matches, it falls back to Advanced capture. |
 | Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, Left/Middle/Right buttons and two-finger scrolling. An editable device name controls what the TV/PC shows while pairing. No app is needed on the target device. |
 | NFC tag reader | On NFC-capable devices, read NDEF tags: UID, detected technologies and text, link, MIME and external records. Read-only; tags are never written, formatted or erased. The NFC tab stays in the bottom bar and is disabled without NFC hardware. |
 | Hardware-group navigation | The bottom bar is grouped by hardware: **Wi-Fi**, **IR**, **Bluetooth** and **NFC**, plus Home. **Learn** is reached from the IR group (the Learn pill in the IR header) rather than a separate tab. Groups the phone cannot use stay in the bar but are disabled (dimmed, not tappable): IR without an emitter or bridge, NFC without NFC hardware. |
 | Portrait-only interface | `MainActivity` is locked with `android:screenOrientation="portrait"`, so the app stays upright when the device is rotated. Android 17+ may ignore this restriction on large displays (smallest width > 600dp) for apps targeting API 37+, and the app then follows the system orientation. |
 | Blue / Dark theme | Two low-light Material 3 themes: **Blue** (deep navy with electric-blue accents) or **Dark** (graphite black with cool-blue accents), switchable in Settings → Appearance. Edge-to-edge layout and a custom adaptive icon. |
-| Learn custom IR signals | Capture through the companion Wi-Fi IR bridge, or paste alternating microsecond timings / Flipper-style raw blocks. Inspect the pulse train, test it, name it and save it as a button on a new or existing custom remote. |
+| Advanced IR capture | Capture through the companion Wi-Fi IR bridge, or paste alternating microsecond timings / Flipper-style raw blocks. Inspect the pulse train, test it, name it and save it as a button on a new or existing custom remote. |
 
 Extra details:
 
 - **Works without an IR blaster.** When no emitter is detected and no bridge is configured, signals are shown as a clearly labelled **Preview only** waveform; the app never pretends a signal was sent.
+- **Guided remote finder.** The main **Learn** entry opens **Find my remote**: choose TV or air conditioner, choose a brand or **I'm not sure**, and test candidate signals one at a time. **Yes, save** adds the matched preset to My remotes; **No, try next** advances through the list. The bundled library covers Samsung, LG and Sony TVs and 14 air-conditioner models. Raw capture remains under Advanced capture.
 - **Pulse-train monitor.** Every press displays the generated carrier frequency, protocol, segment count, duration and a waveform.
 - **Private by design.** No account, no analytics, no cloud relay. Paired TVs, the client key, remotes and learned signals are stored only in the app's private data directory.
 - **Blue and Dark themes.** Pick the look in **Settings → Appearance**; the choice applies instantly and survives restarts.
@@ -38,31 +40,31 @@ Extra details:
 
 ## Screenshots
 
-| TV remote | Air conditioner + IR monitor | Learning a custom signal |
+| TV remote | Air conditioner + IR monitor | Guided remote finder |
 | --- | --- | --- |
-| ![TV remote](docs/screenshots/tv-remote.png) | ![AC remote](docs/screenshots/ac-remote.png) | ![Learn captured](docs/screenshots/learn-captured.png) |
+| ![TV remote](docs/screenshots/tv-remote.png) | ![AC remote](docs/screenshots/ac-remote.png) | ![Guided IR setup](docs/screenshots/guided.png) |
 
-More: [IR Signal Lab](docs/screenshots/learn.png) · [Settings](docs/screenshots/settings.png) · [IR library](docs/screenshots/ir-library.png) · [TV preset remote](docs/screenshots/ir-remote.png) · [Bluetooth remote](docs/screenshots/bluetooth.png)
+More: [Advanced IR capture](docs/screenshots/learn.png) · [Captured signal](docs/screenshots/learn-captured.png) · [Settings](docs/screenshots/settings.png) · [IR library](docs/screenshots/ir-library.png) · [TV preset remote](docs/screenshots/ir-remote.png) · [Bluetooth remote](docs/screenshots/bluetooth.png)
 
 Themes: [Blue home](docs/screenshots/home.png) · [Dark home](docs/screenshots/home-dark.png) · [Appearance picker](docs/screenshots/settings-dark.png)
 
-The NFC reader is not pictured because the emulator used for screenshots has no NFC hardware.
+The NFC reader is not pictured because no NFC tag was available for a scan screenshot.
 
 ## Install
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
 
-- `PowerRemote-0.78.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
-- `PowerRemote-0.78-debug.apk` — debuggable build
+- `PowerRemote-0.79.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
+- `PowerRemote-0.79-debug.apk` — debuggable build
 - `SHA256SUMS.txt` — checksums
 
 Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network shared with the TV for Android TV control, and either a phone with an IR blaster, a Wi-Fi IR bridge, or a TV. Bluetooth remote control additionally requires **Android 9 (API 28)** and a TV/PC/console that accepts standard Bluetooth HID keyboards or remotes. NFC tag reading requires NFC hardware and NFC turned on.
 
 ```powershell
-adb install -r "dist\PowerRemote-0.78.apk"
+adb install -r "dist\PowerRemote-0.79.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.78.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.79.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -71,7 +73,7 @@ You can also copy the APK to the phone and open it with the system package insta
 The bottom navigation is grouped by hardware:
 
 - **Wi-Fi** — Android TV / Google TV remotes.
-- **IR** — IR remotes, the universal library and the IR settings. The **Learn** pill in the IR header opens the IR Signal Lab; there is no longer a separate Learn tab.
+- **IR** — IR remotes, the universal library and the IR settings. The **Learn** pill in the IR header (and Home's **Learn IR** shortcut when IR is available) opens **Find my remote**; there is no longer a separate Learn tab.
 - **Bluetooth** — Bluetooth HID remote and touchpad.
 - **NFC** — the read-only NFC tag reader.
 - **Home** — dashboard and paired-device overview.
@@ -126,9 +128,21 @@ The universal library contains:
 
 The AC data comes from the open Flipper Zero universal AC asset (GPL-3.0); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-### Learning custom infrared signals
+### Find your remote (guided test)
 
-Phones do not expose a standard API for their IR receiver (and most have none), so learning is built around the **IR Signal Lab**, opened from the **Learn** pill in the IR header:
+Open **Find my remote** from the **Learn** pill in the IR header or the Home **Learn IR** shortcut. The goal is to find a signal that works without dealing with raw timings:
+
+1. **Choose the device type** — Television or Air conditioner.
+2. **Choose a brand**, or tap **I'm not sure** to try every signal in the library. The library currently has Samsung, LG and Sony TV presets and 14 air-conditioner models.
+3. **Test a signal** — point the phone at the device and tap **Test signal**. For TVs the test sends **Power**; for air conditioners it sends **Power off**, and the button being tested is shown on screen.
+4. **Answer the question** — if the device responds, tap **Yes, save** to add that remote to My remotes; otherwise tap **No, try next** to test the next signal.
+5. If nothing matches, **Find my remote** offers **Open advanced capture** for bridge capture, raw timings and saved signals.
+
+Phones do not expose an API for receiving arbitrary IR, so the guided finder cannot listen to an unknown remote. It finds a working remote by sending candidate codes from the bundled library and asking for your confirmation. Each test reports whether the signal went to the IR blaster or the Wi-Fi bridge, or whether it was preview-only or rejected.
+
+### Advanced IR capture
+
+Use Advanced capture for signals that are not in the bundled library. It is the **IR Signal Lab**, opened from **Advanced capture** in the guided flow or **Teach a new button** in a remote's menu:
 
 1. **Wi-Fi bridge capture** — with a bridge running the sketch in [`firmware/ir-bridge`](firmware/ir-bridge), tap **Start listening**, point any remote at the bridge's receiver and press the button. The bridge returns real carrier frequency, protocol label and microsecond timings.
 2. **Paste raw timings** — paste alternating mark/space microseconds, or a Flipper-style block such as:
@@ -141,7 +155,7 @@ Phones do not expose a standard API for their IR receiver (and most have none), 
    **Use sample** fills in a real LG TV NEC power signal. A missing frequency defaults to 38 kHz; odd-length captures get a 30 ms trailing gap automatically.
 3. **Inspect and test** — the captured signal appears in the Signal Monitor with its waveform, carrier, segment count and duration. Use **Test signal** to send it (or see the Preview-only result).
 4. **Save** — give the button a label, create a new custom remote (TV, air conditioner, audio, projector, fan or other) or add the button to an existing custom remote.
-5. **Replay** — custom remotes appear under **IR** → **My remotes** and as generic button grids; learned buttons can also be deleted individually from the Learn screen.
+5. **Replay** — custom remotes appear under **IR** → **My remotes** and as generic button grids; learned buttons can also be deleted individually from Advanced IR capture.
 
 ### Wi-Fi IR bridge
 
@@ -174,6 +188,7 @@ PowerRemote never writes, formats or erases NFC tags. Encrypted and proprietary 
 | `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | Local network sockets, mDNS discovery and multicast lock. |
 | `ACCESS_LOCAL_NETWORK` | Android 17+ runtime permission for local-network traffic. PowerRemote requests it from the home/TV screens when needed. |
 | `NFC` | Read NDEF tags through the NFC reader. This is a normal install-time permission; the app only uses reader mode while the NFC screen is in the foreground. |
+| `TRANSMIT_IR` | Send infrared patterns through the phone's built-in IR blaster. This is a normal install-time permission; some OEMs (Huawei/EMUI) reject transmissions without it. |
 
 PowerRemote has no analytics, crash reporting or remote servers. Pairing keys, TV records, IR remotes, learned signals and bridge settings are stored in app-private `SharedPreferences` (`powerremote_store.xml`). The app has `allowBackup="false"`. Uninstalling the app removes everything.
 
@@ -214,7 +229,7 @@ versionName = 0.71 + build / 100, shown with two decimals
 versionCode = 2 + build
 ```
 
-The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `7`, for version `0.78`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
+The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `8`, for version `0.79`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
 
 ## Tests and verification
 
@@ -222,6 +237,7 @@ The test suite lives in `app/src/test`:
 
 - `ProtoTest` — protobuf varints, nested messages, framing and malformed input.
 - `IrProtocolsTest` — NEC, Samsung32 and SIRC12 pulse-distance decoding, normalized/repeat behaviour, raw parser (plain, Flipper block, invalid input) and TV preset coverage.
+- `IrGuidedTest` — guided test-button selection (Power for TVs, Power off for ACs, fallback for other kinds) and the guided transmission source key.
 - `TvIdentityTest` — generated X.509 self-signed certificate, key parsing, pairing-hash layout and only-the-last-four-code-chars semantics.
 - `BluetoothHidReportsTest` — HID report descriptor shape, keyboard/consumer/mouse report IDs, press/release payloads, mouse movement/button reports and every remote key mapping.
 - `NfcNdefParserTest` — NDEF text (UTF-8), URI prefixes, MIME, absolute URI, binary preview and malformed payload handling.
@@ -245,19 +261,23 @@ Verified on an Android 17 (API 37) emulator:
 - Version `0.76`: unavailable hardware groups are shown and disabled instead of removed. On the emulator all five tabs were present; IR and NFC were disabled and the Home **IR library** / **Learn IR** quick actions were disabled; adding a bridge activated IR and those shortcuts while NFC stayed disabled. On the Mi 10T Pro all five groups were enabled. On the Pad 5 all five tabs were present with IR and NFC disabled; enabling and removing a bridge toggled IR and the Home shortcuts.
 - Version `0.77`: `MainActivity` is locked to portrait; the APK manifest reports `screenOrientation=portrait`. The app rendered at 1080×2400 on the Android 17 emulator. On the Xiaomi Pad 5, with system rotation forced to landscape (launcher 2560×1600), PowerRemote launched and stayed at 1600×2560 portrait.
 - Version `0.78`: the Bluetooth touchpad button row is ordered **Left, Middle, Right**. No Bluetooth HID host was connected, so the connected-state touchpad layout was not rendered during the emulator run.
+- Version `0.79`: added the guided IR finder. On the **Huawei P50 Pro** (IR + NFC, Android 12 / EMUI 14.2) the flow tested Samsung, LG and Sony TV signals, reported **Sent · blaster**, offered Yes/No after each test, advanced through the candidate list to **No signal worked**, and saved a matched Samsung remote after **Yes**. The test remote was deleted. NFC was enabled and the NFC tab showed **Reader active**. An early build was rejected with **Requires TRANSMIT_IR permission**; adding the normal `TRANSMIT_IR` permission fixed it. No NFC tag was available to complete a scan.
 
 ### Required real-device checks
 
-Every release is installed and smoke-tested on both of these physical devices before publishing:
+Every release is installed and smoke-tested on these physical devices before publishing:
 
 - **Xiaomi Mi 10T Pro** (`M2007J3SG`, Android 12 / MIUI 14). It reports both IR and NFC hardware, so all five groups are enabled. MIUI still blocks shell input injection (`INJECT_EVENTS`) and shell settings writes, so UI automation and dynamic rotation tests on this phone are limited unless **USB debugging (Security settings)** is enabled; the portrait request is present in the installed APK manifest.
 - **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`). It has neither IR nor NFC hardware, so all five tabs remain visible, with IR and NFC disabled (dimmed, non-tappable). Adding a bridge enables IR and the Home shortcuts; removing it returns to Home and disables them again. Portrait lock was verified by forcing the system rotation to landscape.
+- **Huawei P50 Pro** (`JAD-LX9`, Android 12 / EMUI 14.2). It has both an IR blaster and NFC hardware, and is used as the reference device for IR-transmit and NFC tests. IR transmission requires the normal `TRANSMIT_IR` permission. NFC was enabled for testing; no NFC tag was available.
 
 The `0.77` release was checked on both: installed and launched on the Mi 10T Pro and the Pad 5. On the Pad 5, with the tablet's system rotation forced to landscape (launcher 2560×1600), PowerRemote launched and stayed in portrait at 1600×2560. The Mi 10T Pro's dynamic rotation could not be forced because MIUI blocks shell settings writes and the screen was asleep, but its installed APK manifest reports `screenOrientation=portrait`. NFC tag scanning itself still could not be exercised: no physical NFC tag was available, and the Mi 10T Pro's input-injection restriction prevented opening the NFC screen automatically.
 
 The `0.78` release was installed and launched on both devices. Its only change is the Bluetooth touchpad button order; the connected touchpad controls are shown only while a HID host is connected, and no host was available to exercise that screen on either device.
 
-Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 native landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.78`:
+The `0.79` release was installed and launched on the Mi 10T Pro and Pad 5, and exercised on the unlocked P50 Pro. The P50 Pro's guided flow sent Samsung/LG/Sony TV test signals with **Sent · blaster**, advanced through **No, try next** to **No signal worked**, and saved a Samsung remote after **Yes** (the test remote was then deleted). The NFC tab showed **Reader active** with NFC on. No physical NFC tag was available, so an end-to-end tag scan remains untested.
+
+Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 native landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.79`:
 
 - Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reported `versionName=0.6+1`; later updated the same tablet through `0.71` and `0.73`, confirming the new version strings with the on-device installer.
 - Home, Android TV, IR library, IR remote, IR Signal Lab, IR settings and bridge configuration screens rendered correctly in landscape.
@@ -270,15 +290,16 @@ Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 
 - Hardware groups on `0.76`: all five tabs were present on the no-IR/no-NFC tablet; IR and NFC were disabled and untappable, adding a bridge enabled IR and the Home shortcuts, and removing it returned Home and disabled them again.
 - Portrait lock on `0.77`: with system rotation locked to landscape (launcher rendered 2560×1600), PowerRemote launched and stayed at 1600×2560 portrait.
 - Touchpad layout on `0.78`: installed and launched; the connected-state touchpad layout could not be displayed without a Bluetooth HID host.
+- Guided IR setup on `0.79`: installed and launched on the no-IR/no-NFC tablet; the guided finder is not reachable there because IR is disabled.
 
-The normal test run executes 51 tests and skips only the opt-in UI fixture.
+The normal test run executes 56 tests and skips only the opt-in UI fixture.
 
 Still not covered by hardware testing in this environment:
 
 - A physical Android TV / Google TV (the protocol was validated against a mock peer built from the public protocol description; pairing with real firmware can vary by TV model/firmware).
-- A phone with a working built-in IR emitter or an actual ESP32 bridge. Pattern generation, bridge wire format and the emit path are implemented and unit-tested, but the hardware-specific transmission was not physically observed.
+- An actual TV or air conditioner confirming that a sent IR signal reaches it, and an actual ESP32 bridge. The Huawei P50 Pro's built-in emitter accepted test signals in 0.79 and the guided flow reported **Sent · blaster**, but no TV was available to confirm the physical response.
 - A physical TV, computer or console paired as a Bluetooth HID host. The HID profile registered on the Android 17 emulator and on a Xiaomi Pad 5, but no host was available to complete pairing and verify key/mouse delivery or render the connected Touchpad layout over Bluetooth.
-- An end-to-end physical NFC tag scan. The NDEF parser is unit-tested and the NFC tab is enabled on the Mi 10T Pro, but no physical tag was available and MIUI's input-injection restriction prevented opening the NFC reader screen automatically in this environment.
+- An end-to-end physical NFC tag scan. The NDEF parser is unit-tested and the NFC tab was active on the P50 Pro, but no physical tag was available to scan.
 
 ## Project structure
 
@@ -303,8 +324,9 @@ dist/                                  built APKs and checksums
 - **Android TV discoverability:** Some routers/VLANs block mDNS multicast. Use **Pair by IP address**; the TV's IP is under Settings → Network on most Android TV devices.
 - **TV power commands:** A TV that is fully off may stop accepting network commands. Wake-on-LAN / HDMI-CEC is outside the remote protocol's scope.
 - **App links and text:** App shortcuts depend on link handlers installed on the TV. TV keyboard input works best when a text field is focused and the TV shows its remote-keyboard prompt.
-- **IR protocol coverage:** TV presets intentionally cover three widely used IR protocols. For other brands, use the Learn screen (IR header → Learn) with a bridge or raw data. The bundled AC captures are model-specific; if your air conditioner is not listed, capture six states from its own remote or use the preset's raw timings as a starting point.
+- **IR protocol coverage:** TV presets intentionally cover three widely used IR protocols. For other brands, use Advanced capture (IR tab → Learn → Advanced capture) with a bridge or raw data. The bundled AC captures are model-specific; if your air conditioner is not listed, capture six states from its own remote or use the preset's raw timings as a starting point.
 - **NFC reader scope:** the NFC group is a read-only NDEF reader. It does not write, format or erase tags, and encrypted or proprietary tags may expose only their UID and technology list. NFC tag data is displayed in memory and is not saved or uploaded.
+- **Guided finder coverage:** **Find my remote** tests only the bundled presets — Samsung, LG and Sony TVs plus 14 air-conditioner models. Devices outside that library need Advanced capture with a Wi-Fi IR bridge or raw timings.
 - **Portrait lock on Android 17+ large screens:** because the app targets API 37, the platform may ignore `screenOrientation="portrait"` on displays with a smallest width greater than 600dp (tablets, unfolded foldables, desktop windows). The lock works on the Android 13 Pad 5 and on smaller displays; on Android 17+ large screens the app follows system orientation. See [Android 17 orientation and resizability changes](https://developer.android.com/about/versions/17/changes/ff-restrictions-ignored).
 - **Bridge timing clamp:** The ESP32 bridge sketch clamps individual transmission timings to 65,535 µs because IRremoteESP8266 stores timings as 16-bit values. Long inter-frame gaps are shortened; this does not affect the decoded command for the bundled presets.
 - **Local network permission (Android 17+):** If you denied it, re-enable it from Settings → Local network access or the prompt card on Home/TV screens.
