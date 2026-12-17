@@ -211,6 +211,15 @@ Verified on an Android 17 (API 37) emulator:
 - Version `0.73`: fixed HID registration for vendor Bluetooth stacks that return `false` from `registerApp()` while registration is still pending, and added the touchpad/mouse mode. Verified on a **Xiaomi Pad 5** (Android 13): the HID combo profile registered and the app reached **Waiting for a TV or PC**. The mouse/keyboard/consumer reports are covered by JVM tests; no Bluetooth host was available for an end-to-end pairing test.
 - Version `0.74`: with no IR emitter and no configured bridge, the IR tab, Home **IR library** quick action and Home IR section were hidden. Saving a bridge made them return; removing the bridge from the IR settings screen navigated back to Home and hid the IR tab again.
 
+### Required real-device checks
+
+Every release is installed and smoke-tested on both of these physical devices before publishing:
+
+- **Xiaomi Mi 10T Pro** (`M2007J3SG`, Android 12 / MIUI 14). The system ConsumerIr service reports a built-in emitter, so the IR tab stays visible. MIUI still blocks shell input injection (`INJECT_EVENTS`), so UI automation on this phone is limited to installing, launching and reading screens unless **USB debugging (Security settings)** is enabled.
+- **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`). No built-in IR emitter; the IR tab and Home IR shortcuts are hidden by default. Saving a Wi-Fi IR bridge restores them; removing the bridge from the IR settings screen returns to Home and hides them again.
+
+The `0.74` release was checked on both: installed and launched on the Mi 10T Pro (IR tab visible), and the IR auto-hide / bridge-return / bridge-remove flow was exercised on the Pad 5 with the `0.74` release build.
+
 Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR emitter), done on `0.6+1` and later updated through `0.73`:
 
 - Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reported `versionName=0.6+1`; later updated the same tablet through `0.71` and `0.73`, confirming the new version strings with the on-device installer.
