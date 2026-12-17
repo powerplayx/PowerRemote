@@ -33,9 +33,9 @@ internal class BluetoothHidPlatform(
     private val mainExecutor = ContextCompat.getMainExecutor(appContext)
     private val sdpSettings = BluetoothHidDeviceAppSdpSettings(
         "PowerRemote Remote",
-        "Bluetooth keyboard and media remote",
+        "Bluetooth keyboard, media remote and touchpad",
         "PowerRemote",
-        BluetoothHidDevice.SUBCLASS1_KEYBOARD,
+        BluetoothHidDevice.SUBCLASS1_COMBO,
         BluetoothHidReports.descriptor,
     )
 
@@ -80,6 +80,7 @@ internal class BluetoothHidPlatform(
             val payload = when (id.toInt() and 0xFF) {
                 BluetoothHidReports.REPORT_ID_KEYBOARD -> ByteArray(BluetoothHidReports.KEYBOARD_REPORT_SIZE)
                 BluetoothHidReports.REPORT_ID_CONSUMER -> ByteArray(BluetoothHidReports.CONSUMER_REPORT_SIZE)
+                BluetoothHidReports.REPORT_ID_MOUSE -> ByteArray(BluetoothHidReports.MOUSE_REPORT_SIZE)
                 else -> null
             }
             if (payload != null && type == BluetoothHidDevice.REPORT_TYPE_INPUT) {
@@ -108,12 +109,18 @@ internal class BluetoothHidPlatform(
             }
             hidDevice = device
             connectedDevice = runCatching { device.connectedDevices.firstOrNull() }.getOrNull()
-            val accepted = runCatching {
+            try {
                 device.registerApp(sdpSettings, null, null, mainExecutor, hidCallback)
-            }.getOrDefault(false)
-            if (!accepted) {
+            } catch (error: SecurityException) {
+                listener.onFailure("Bluetooth permission is required to register the HID profile.")
+                return
+            } catch (error: Exception) {
                 listener.onFailure("Couldn't register the Bluetooth HID profile. Close any other HID remote app and try again.")
+                return
             }
+            // Some vendor Bluetooth stacks return false from registerApp() even
+            // though registration is still pending. Do not tear the connection down
+            // here: wait for onAppStatusChanged() or the controller's start timeout.
         }
 
         override fun onServiceDisconnected(profile: Int) {
@@ -143,10 +150,23 @@ internal class BluetoothHidPlatform(
 
     @SuppressLint("MissingPermission")
     fun send(key: BluetoothRemoteKey, down: Boolean): Boolean {
+        val report = if (down) BluetoothHidReports.press(key) else BluetoothHidReports.release(key)
+        return send(report)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun sendMouseMove(dx: Int, dy: Int, wheel: Int = 0): Boolean =
+        send(BluetoothHidReports.mouseMove(dx, dy, wheel))
+
+    @SuppressLint("MissingPermission")
+    fun sendMouseButton(button: BluetoothMouseButton, down: Boolean): Boolean =
+        send(BluetoothHidReports.mouseButton(button, down))
+
+    @SuppressLint("MissingPermission")
+    private fun send(report: BluetoothHidReport): Boolean {
         if (closing) return false
         val device = connectedDevice ?: return false
         val hid = hidDevice ?: return false
-        val report = if (down) BluetoothHidReports.press(key) else BluetoothHidReports.release(key)
         return try {
             hid.sendReport(device, report.reportId, report.data)
         } catch (error: SecurityException) {

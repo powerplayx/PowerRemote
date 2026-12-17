@@ -17,6 +17,7 @@ import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.IrSignal
 import com.powerremote.app.data.TvDevice
 import com.powerremote.app.bt.BluetoothHidRemote
+import com.powerremote.app.bt.BluetoothMouseButton
 import com.powerremote.app.bt.BluetoothRemoteKey
 import com.powerremote.app.bt.BluetoothRemoteState
 import com.powerremote.app.ir.BridgeInfo
@@ -246,6 +247,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (!bluetoothRemote.tap(key)) {
             showMessage("No Bluetooth host is connected.")
         }
+    }
+
+    fun sendBluetoothMouseMove(dx: Int, dy: Int) {
+        bluetoothRemote.moveMouse(dx, dy)
+    }
+
+    fun sendBluetoothMouseClick(button: BluetoothMouseButton) {
+        if (!bluetoothRemote.clickMouse(button)) {
+            showMessage("No Bluetooth host is connected.")
+        }
+    }
+
+    fun sendBluetoothMouseScroll(wheel: Int) {
+        bluetoothRemote.scrollMouse(wheel)
     }
 
     // ---------------------------------------------------------------------

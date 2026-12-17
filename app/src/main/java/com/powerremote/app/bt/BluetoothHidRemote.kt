@@ -18,8 +18,8 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Lifecycle owner for the Bluetooth HID remote. The phone registers itself as a
- * Bluetooth HID device (keyboard + consumer control) and sends standard HID
- * reports to whichever TV, console or computer pairs with it.
+ * Bluetooth HID device (keyboard, consumer control and relative mouse) and
+ * sends standard HID reports to whichever TV, console or computer pairs with it.
  *
  * The HID profile is only available on Android 9 (API 28) and newer; older
  * devices still get Wi-Fi Android TV and IR control.
@@ -36,7 +36,7 @@ class BluetoothHidRemote(context: Context) {
     private var hostAddress = ""
     private var startTimeoutJob: Job? = null
     private var closing = false
-    private val tapMutex = Mutex()
+    private val reportMutex = Mutex()
 
     private val listener = object : BluetoothHidPlatform.Listener {
         override fun onRegistered() {
@@ -239,7 +239,7 @@ class BluetoothHidRemote(context: Context) {
         if (closing || _state.value.stage != BluetoothRemoteStage.CONNECTED) return false
         val currentPlatform = platform ?: return false
         scope.launch {
-            tapMutex.withLock {
+            reportMutex.withLock {
                 if (!currentPlatform.send(key, down = true)) return@withLock
                 delay(TAP_RELEASE_DELAY_MS)
                 currentPlatform.send(key, down = false)
@@ -247,6 +247,37 @@ class BluetoothHidRemote(context: Context) {
         }
         return true
     }
+
+    /**
+     * Sends relative pointer movement. Positive X moves right, positive Y moves
+     * down; wheel ticks follow the HID convention (positive scrolls up).
+     */
+    fun moveMouse(dx: Int, dy: Int, wheel: Int = 0): Boolean {
+        if (closing || _state.value.stage != BluetoothRemoteStage.CONNECTED) return false
+        val currentPlatform = platform ?: return false
+        scope.launch {
+            reportMutex.withLock {
+                currentPlatform.sendMouseMove(dx, dy, wheel)
+            }
+        }
+        return true
+    }
+
+    /** Sends a mouse button click (press, short delay, release). */
+    fun clickMouse(button: BluetoothMouseButton): Boolean {
+        if (closing || _state.value.stage != BluetoothRemoteStage.CONNECTED) return false
+        val currentPlatform = platform ?: return false
+        scope.launch {
+            reportMutex.withLock {
+                if (!currentPlatform.sendMouseButton(button, down = true)) return@withLock
+                delay(TAP_RELEASE_DELAY_MS)
+                currentPlatform.sendMouseButton(button, down = false)
+            }
+        }
+        return true
+    }
+
+    fun scrollMouse(wheel: Int): Boolean = moveMouse(0, 0, wheel)
 
     fun close() {
         if (closing) return

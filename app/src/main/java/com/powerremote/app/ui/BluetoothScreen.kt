@@ -5,6 +5,8 @@ import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,10 +41,13 @@ import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Mouse
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -51,21 +56,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powerremote.app.bt.BluetoothAccess
+import com.powerremote.app.bt.BluetoothMouseButton
 import com.powerremote.app.bt.BluetoothRemoteKey
 import com.powerremote.app.bt.BluetoothRemoteStage
 import com.powerremote.app.bt.BluetoothRemoteState
+import kotlin.math.abs
+
+private const val BLUETOOTH_MODE_REMOTE = 0
+private const val BLUETOOTH_MODE_TOUCHPAD = 1
+private const val HID_UNITS_PER_DP = 2.0f
+private const val SCROLL_STEP_DP = 22.0f
 
 @Composable
 fun BluetoothRemoteScreen(
@@ -74,6 +92,7 @@ fun BluetoothRemoteScreen(
 ) {
     val context = LocalContext.current
     val bluetooth = ui.bluetooth
+    var controlMode by rememberSaveable { mutableIntStateOf(BLUETOOTH_MODE_REMOTE) }
 
     LaunchedEffect(Unit) {
         viewModel.refreshBluetooth()
@@ -165,7 +184,21 @@ fun BluetoothRemoteScreen(
         }
         if (bluetooth.stage == BluetoothRemoteStage.CONNECTED) {
             item {
-                BluetoothRemoteControls(onKey = viewModel::sendBluetoothKey)
+                BluetoothModeSwitcher(
+                    selected = controlMode,
+                    onSelect = { controlMode = it },
+                )
+            }
+            item {
+                if (controlMode == BLUETOOTH_MODE_REMOTE) {
+                    BluetoothRemoteControls(onKey = viewModel::sendBluetoothKey)
+                } else {
+                    BluetoothTouchpadControls(
+                        onMove = viewModel::sendBluetoothMouseMove,
+                        onClick = viewModel::sendBluetoothMouseClick,
+                        onScroll = viewModel::sendBluetoothMouseScroll,
+                    )
+                }
             }
         }
         item {
@@ -233,7 +266,7 @@ private fun BluetoothStatusCard(
             accent = PrColors.Green
             icon = Icons.Rounded.BluetoothConnected
             pillLabel = "Connected"
-            description = "Connected to ${state.hostName.ifBlank { "Bluetooth host" }}. Use the buttons below."
+            description = "Connected to ${state.hostName.ifBlank { "Bluetooth host" }}. Use the remote or touchpad below."
         }
         BluetoothRemoteStage.ERROR -> {
             accent = PrColors.Red
@@ -428,6 +461,262 @@ private fun BluetoothRemoteControls(
 }
 
 @Composable
+private fun BluetoothModeSwitcher(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(PrColors.SurfaceRaised.copy(alpha = 0.75f))
+            .border(1.dp, PrColors.Border, RoundedCornerShape(18.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        BluetoothModeTab(
+            icon = Icons.Rounded.SettingsRemote,
+            label = "Remote",
+            selected = selected == BLUETOOTH_MODE_REMOTE,
+            onClick = { onSelect(BLUETOOTH_MODE_REMOTE) },
+            modifier = Modifier.weight(1f),
+        )
+        BluetoothModeTab(
+            icon = Icons.Rounded.Mouse,
+            label = "Touchpad",
+            selected = selected == BLUETOOTH_MODE_TOUCHPAD,
+            onClick = { onSelect(BLUETOOTH_MODE_TOUCHPAD) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun BluetoothModeTab(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) PrColors.Cyan else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) PrColors.OnAccent else PrColors.TextSecondary,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) PrColors.OnAccent else PrColors.TextSecondary,
+        )
+    }
+}
+
+@Composable
+private fun BluetoothTouchpadControls(
+    onMove: (Int, Int) -> Unit,
+    onClick: (BluetoothMouseButton) -> Unit,
+    onScroll: (Int) -> Unit,
+) {
+    GlowCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        borderColor = PrColors.Cyan.copy(alpha = 0.25f),
+        contentPadding = PaddingValues(16.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Bluetooth Touchpad mode",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = PrColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Pill(text = "HID mouse", color = PrColors.Cyan, background = PrColors.CyanSoft)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Drag to move. Tap to left-click. Two-finger tap for right-click, two-finger drag to scroll.",
+                style = MaterialTheme.typography.bodySmall,
+                color = PrColors.TextSecondary,
+            )
+            Spacer(Modifier.height(14.dp))
+            BluetoothTouchpadSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(260.dp),
+                onMove = onMove,
+                onClick = onClick,
+                onScroll = onScroll,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                SecondaryButton(
+                    text = "Left",
+                    onClick = { onClick(BluetoothMouseButton.LEFT) },
+                    modifier = Modifier.weight(1f),
+                )
+                SecondaryButton(
+                    text = "Right",
+                    onClick = { onClick(BluetoothMouseButton.RIGHT) },
+                    modifier = Modifier.weight(1f),
+                )
+                SecondaryButton(
+                    text = "Middle",
+                    onClick = { onClick(BluetoothMouseButton.MIDDLE) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = "Uses standard Bluetooth HID mouse reports, so it works with computers, Android TV boxes, consoles and tablets that accept a Bluetooth mouse.",
+                style = MaterialTheme.typography.bodySmall,
+                color = PrColors.TextMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BluetoothTouchpadSurface(
+    modifier: Modifier,
+    onMove: (Int, Int) -> Unit,
+    onClick: (BluetoothMouseButton) -> Unit,
+    onScroll: (Int) -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.verticalGradient(listOf(PrColors.PadStart, PrColors.PadEnd)))
+            .border(1.dp, PrColors.BorderStrong, RoundedCornerShape(24.dp))
+            .bluetoothTouchpadInput(
+                onMove = onMove,
+                onLeftClick = { onClick(BluetoothMouseButton.LEFT) },
+                onRightClick = { onClick(BluetoothMouseButton.RIGHT) },
+                onScroll = onScroll,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = Icons.Rounded.TouchApp,
+                contentDescription = null,
+                tint = PrColors.Cyan,
+                modifier = Modifier.size(42.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Touchpad",
+                style = MaterialTheme.typography.titleMedium,
+                color = PrColors.TextPrimary,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Drag to move / tap to click",
+                style = MaterialTheme.typography.labelSmall,
+                color = PrColors.TextMuted,
+            )
+        }
+    }
+}
+
+private fun Modifier.bluetoothTouchpadInput(
+    onMove: (Int, Int) -> Unit,
+    onLeftClick: () -> Unit,
+    onRightClick: () -> Unit,
+    onScroll: (Int) -> Unit,
+): Modifier = pointerInput(Unit) {
+    val touchSlop = viewConfiguration.touchSlop
+    val hidUnitsPerPixel = HID_UNITS_PER_DP / density
+    val scrollStep = SCROLL_STEP_DP * density
+    awaitEachGesture {
+        val firstDown = awaitFirstDown(requireUnconsumed = false)
+        firstDown.consume()
+        var lastSingle = firstDown.position
+        var maxPointers = 1
+        var singleMoved = false
+        var scrolled = false
+        var multiTouch = false
+        var lastCentroid: Offset? = null
+        var scrollAccumulator = 0f
+        var moveAccumulatorX = 0f
+        var moveAccumulatorY = 0f
+
+        while (true) {
+            val event = awaitPointerEvent()
+            val pressed = event.changes.filter { it.pressed }
+            if (pressed.isEmpty()) {
+                event.changes.forEach { it.consume() }
+                break
+            }
+
+            maxPointers = maxOf(maxPointers, pressed.size)
+            if (pressed.size >= 2) {
+                multiTouch = true
+                var centroid = Offset.Zero
+                pressed.forEach { centroid += it.position }
+                centroid /= pressed.size.toFloat()
+                val previous = lastCentroid
+                if (previous != null) {
+                    scrollAccumulator += centroid.y - previous.y
+                    val ticks = (scrollAccumulator / scrollStep).toInt()
+                    if (ticks != 0) {
+                        scrollAccumulator -= ticks * scrollStep
+                        scrolled = true
+                        onScroll(ticks)
+                    }
+                }
+                lastCentroid = centroid
+            } else if (!multiTouch) {
+                val change = pressed.first()
+                val dx = change.position.x - lastSingle.x
+                val dy = change.position.y - lastSingle.y
+                if (!singleMoved) {
+                    val total = change.position - firstDown.position
+                    if (abs(total.x) > touchSlop || abs(total.y) > touchSlop) {
+                        singleMoved = true
+                    }
+                }
+                if (singleMoved) {
+                    moveAccumulatorX += dx * hidUnitsPerPixel
+                    moveAccumulatorY += dy * hidUnitsPerPixel
+                    val hidX = moveAccumulatorX.toInt()
+                    val hidY = moveAccumulatorY.toInt()
+                    moveAccumulatorX -= hidX
+                    moveAccumulatorY -= hidY
+                    if (hidX != 0 || hidY != 0) onMove(hidX, hidY)
+                }
+                lastSingle = change.position
+            }
+            event.changes.forEach { it.consume() }
+        }
+
+        if (!singleMoved && !scrolled) {
+            if (maxPointers >= 2) {
+                onRightClick()
+            } else {
+                onLeftClick()
+            }
+        }
+    }
+}
+
+@Composable
 private fun HidLabeledKey(
     icon: ImageVector,
     label: String,
@@ -577,13 +866,13 @@ private fun BluetoothHelpCard(state: BluetoothRemoteState) {
             Spacer(Modifier.height(8.dp))
             if (state.stage == BluetoothRemoteStage.CONNECTED) {
                 Text(
-                    text = "The TV or computer now sees this phone as a Bluetooth HID keyboard and media remote. The connection stays up until you tap Stop remote, Bluetooth turns off, or PowerRemote closes.",
+                    text = "The TV or computer now sees this phone as a Bluetooth HID keyboard, media remote and mouse. Use Remote for keys and Touchpad for pointer control. The connection stays up until you tap Stop remote, Bluetooth turns off, or PowerRemote closes.",
                     style = MaterialTheme.typography.bodySmall,
                     color = PrColors.TextSecondary,
                 )
             } else {
                 Text(
-                    text = "1  Start Bluetooth remote.\n2  Make this phone discoverable.\n3  Pair it from the TV/PC's Bluetooth settings.\n4  Use the on-screen buttons.",
+                    text = "1  Start Bluetooth remote.\n2  Make this phone discoverable.\n3  Pair it from the TV/PC's Bluetooth settings.\n4  Choose Remote or Touchpad mode and control the connected device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = PrColors.TextSecondary,
                 )

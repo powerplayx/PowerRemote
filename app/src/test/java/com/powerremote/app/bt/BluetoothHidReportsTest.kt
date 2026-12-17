@@ -7,7 +7,7 @@ import org.junit.Test
 
 class BluetoothHidReportsTest {
     @Test
-    fun descriptorDefinesKeyboardAndConsumerReports() {
+    fun descriptorDefinesKeyboardConsumerAndMouseReports() {
         val descriptor = BluetoothHidReports.descriptor
         assertTrue(descriptor.isNotEmpty())
         assertArrayEquals(byteArrayOf(0x05, 0x01, 0x09, 0x06), descriptor.copyOfRange(0, 4))
@@ -15,7 +15,14 @@ class BluetoothHidReportsTest {
         val reportIds = descriptor.indices
             .filter { descriptor[it] == 0x85.toByte() && it + 1 < descriptor.size }
             .map { descriptor[it + 1].toInt() and 0xFF }
-        assertEquals(listOf(BluetoothHidReports.REPORT_ID_KEYBOARD, BluetoothHidReports.REPORT_ID_CONSUMER), reportIds)
+        assertEquals(
+            listOf(
+                BluetoothHidReports.REPORT_ID_KEYBOARD,
+                BluetoothHidReports.REPORT_ID_CONSUMER,
+                BluetoothHidReports.REPORT_ID_MOUSE,
+            ),
+            reportIds,
+        )
         assertTrue(descriptor.contains(0x05) && descriptor.contains(0x0C.toByte()))
     }
 
@@ -66,5 +73,42 @@ class BluetoothHidReportsTest {
             assertTrue(press.data.isNotEmpty())
             assertTrue(release.data.all { it == 0.toByte() })
         }
+    }
+
+    @Test
+    fun mouseMoveUsesReportIdThreeAndClampsRelativeValues() {
+        val report = BluetoothHidReports.mouseMove(300, -300, 999)
+        assertEquals(BluetoothHidReports.REPORT_ID_MOUSE, report.reportId)
+        assertEquals(BluetoothHidReports.MOUSE_REPORT_SIZE, report.data.size)
+        assertArrayEquals(
+            byteArrayOf(0x00, 0x7F, 0x81.toByte(), 0x7F),
+            report.data,
+        )
+    }
+
+    @Test
+    fun mouseButtonsUseStandardButtonBitsAndReleaseClearsThem() {
+        val left = BluetoothHidReports.mouseButton(BluetoothMouseButton.LEFT, down = true)
+        assertArrayEquals(byteArrayOf(0x01, 0x00, 0x00, 0x00), left.data)
+
+        val right = BluetoothHidReports.mouseButton(BluetoothMouseButton.RIGHT, down = true)
+        assertArrayEquals(byteArrayOf(0x02, 0x00, 0x00, 0x00), right.data)
+
+        val middle = BluetoothHidReports.mouseButton(BluetoothMouseButton.MIDDLE, down = true)
+        assertArrayEquals(byteArrayOf(0x04, 0x00, 0x00, 0x00), middle.data)
+
+        val release = BluetoothHidReports.mouseButton(BluetoothMouseButton.LEFT, down = false)
+        assertEquals(BluetoothHidReports.REPORT_ID_MOUSE, release.reportId)
+        assertTrue(release.data.all { it == 0.toByte() })
+    }
+
+    @Test
+    fun mouseReportFitsTheDescribedFourByteLayout() {
+        val report = BluetoothHidReports.mouseMove(-127, 127, -127)
+        assertArrayEquals(
+            byteArrayOf(0x00, 0x81.toByte(), 0x7F, 0x81.toByte()),
+            report.data,
+        )
+        assertTrue(BluetoothHidReports.mouseRelease().data.all { it == 0.toByte() })
     }
 }
