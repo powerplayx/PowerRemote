@@ -39,4 +39,24 @@ class UiStateIrVisibilityTest {
         assertFalse(UiState().nfcHardwareAvailable)
         assertTrue(UiState(nfcHardwareAvailable = true).nfcHardwareAvailable)
     }
+
+    @Test
+    fun unavailableHardwareGroupsStayInMenuButAreDisabled() {
+        val ui = UiState()
+        assertFalse(Tab.IR.isAvailable(ui))
+        assertFalse(Tab.NFC.isAvailable(ui))
+        assertTrue(Tab.HOME.isAvailable(ui))
+        assertTrue(Tab.WIFI.isAvailable(ui))
+        assertTrue(Tab.BLUETOOTH.isAvailable(ui))
+    }
+
+    @Test
+    fun availableHardwareGroupsEnableTheirTabs() {
+        val ui = UiState(
+            emitterAvailable = true,
+            nfcHardwareAvailable = true,
+        )
+        assertTrue(Tab.IR.isAvailable(ui))
+        assertTrue(Tab.NFC.isAvailable(ui))
+    }
 }

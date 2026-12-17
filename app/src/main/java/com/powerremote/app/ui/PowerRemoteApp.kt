@@ -64,13 +64,6 @@ fun PowerRemoteApp(
     val ui by viewModel.ui.collectAsState()
     PowerRemoteTheme(theme = ui.app.theme) {
         val snackbarHostState = remember { SnackbarHostState() }
-        val visibleTabs = bottomTabs.filter { item ->
-            when (item.tab) {
-                Tab.IR -> ui.irAvailable
-                Tab.NFC -> ui.nfcHardwareAvailable
-                else -> true
-            }
-        }
 
         LaunchedEffect(ui.message?.id) {
             val message = ui.message ?: return@LaunchedEffect
@@ -123,11 +116,13 @@ fun PowerRemoteApp(
                                     containerColor = PrColors.NavBar,
                                     tonalElevation = 0.dp,
                                 ) {
-                                    visibleTabs.forEach { item ->
+                                    bottomTabs.forEach { item ->
+                                        val enabled = item.tab.isAvailable(ui)
                                         NavigationBarItem(
-                                            selected = ui.nav.selectedTab == item.tab,
+                                            enabled = enabled,
+                                            selected = enabled && ui.nav.selectedTab == item.tab,
                                             onClick = {
-                                                if (ui.nav.current != item.screen) {
+                                                if (enabled && ui.nav.current != item.screen) {
                                                     viewModel.selectTab(item.screen)
                                                 }
                                             },
@@ -149,6 +144,8 @@ fun PowerRemoteApp(
                                                 indicatorColor = PrColors.Cyan,
                                                 unselectedIconColor = PrColors.TextMuted,
                                                 unselectedTextColor = PrColors.TextMuted,
+                                                disabledIconColor = PrColors.TextMuted.copy(alpha = 0.4f),
+                                                disabledTextColor = PrColors.TextMuted.copy(alpha = 0.4f),
                                             ),
                                         )
                                     }

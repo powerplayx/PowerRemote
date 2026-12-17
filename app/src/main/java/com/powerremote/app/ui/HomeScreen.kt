@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -46,6 +47,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.TvDevice
 import com.powerremote.app.tv.TvConnectionStatus
@@ -318,24 +321,22 @@ private fun QuickActions(
             onClick = onFindTv,
             modifier = Modifier.weight(1f),
         )
-        if (showIr) {
-            QuickAction(
-                label = "IR library",
-                icon = Icons.Rounded.SettingsRemote,
-                accent = PrColors.Amber,
-                onClick = onBrowseIr,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        if (showIr) {
-            QuickAction(
-                label = "Learn IR",
-                icon = Icons.Rounded.Sensors,
-                accent = PrColors.Violet,
-                onClick = onLearn,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        QuickAction(
+            label = "IR library",
+            icon = Icons.Rounded.SettingsRemote,
+            accent = PrColors.Amber,
+            onClick = onBrowseIr,
+            modifier = Modifier.weight(1f),
+            enabled = showIr,
+        )
+        QuickAction(
+            label = "Learn IR",
+            icon = Icons.Rounded.Sensors,
+            accent = PrColors.Violet,
+            onClick = onLearn,
+            modifier = Modifier.weight(1f),
+            enabled = showIr,
+        )
     }
 }
 
@@ -346,12 +347,15 @@ private fun QuickAction(
     accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     GlowCard(
-        modifier = modifier,
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.4f)
+            .semantics { if (!enabled) disabled() },
         shape = RoundedCornerShape(20.dp),
         borderColor = accent.copy(alpha = 0.3f),
-        onClick = onClick,
+        onClick = if (enabled) onClick else null,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 14.dp),
     ) {
         Column(

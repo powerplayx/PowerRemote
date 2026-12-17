@@ -66,6 +66,13 @@ sealed interface Screen {
 
 enum class Tab { HOME, WIFI, IR, BLUETOOTH, NFC }
 
+/** Hardware groups stay in the menu; missing hardware disables the tab instead of removing it. */
+fun Tab.isAvailable(ui: UiState): Boolean = when (this) {
+    Tab.IR -> ui.irAvailable
+    Tab.NFC -> ui.nfcHardwareAvailable
+    Tab.HOME, Tab.WIFI, Tab.BLUETOOTH -> true
+}
+
 data class NavState(
     val stack: List<Screen> = listOf(Screen.Home),
 ) {
@@ -153,7 +160,7 @@ data class UiState(
     val bluetooth: BluetoothRemoteState = BluetoothRemoteState(),
     val nfcHardwareAvailable: Boolean = false,
 ) {
-    /** Show the IR tab and shortcuts only when this phone can actually send IR. */
+    /** Enable the IR group and shortcuts only when this phone can actually send IR. */
     val irAvailable: Boolean
         get() = emitterAvailable || app.bridgeUrl.isNotBlank()
 }

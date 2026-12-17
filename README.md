@@ -2,7 +2,7 @@
 
 **One dark, focused Android app for Android TV over Wi-Fi, universal infrared, Bluetooth HID remotes, and NFC tag reading.**
 
-[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.75** (build 4)
+[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.76** (build 5)
 
 PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input, can act as a standard Bluetooth HID keyboard, media remote and touchpad for TVs, consoles and computers, and reads NDEF NFC tags on NFC-capable phones.
 
@@ -17,8 +17,8 @@ PowerRemote pairs with Android TV / Google TV devices using the Android TV Remot
 | Android TV control over Wi-Fi | Native Android TV Remote v2 client: mDNS discovery + manual IP pairing, TLS with a generated client identity, 6-character code entry, D-pad, volume/channel, transport keys, quick app links, TV keyboard text input, live power and volume feedback. |
 | Infrared universal remote | Built-in `ConsumerIrManager` transmitter for phones with an IR blaster, a bundled library of TV and air-conditioner presets, plus a Wi-Fi IR bridge transport for phones without one. |
 | Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, left/right/middle clicks and two-finger scrolling. An editable device name controls what the TV/PC shows while pairing. No app is needed on the target device. |
-| NFC tag reader | On NFC-capable devices, read NDEF tags: UID, detected technologies and text, link, MIME and external records. Read-only; tags are never written, formatted or erased. The NFC tab hides without NFC hardware. |
-| Hardware-group navigation | The bottom bar is grouped by hardware: **Wi-Fi**, **IR**, **Bluetooth** and **NFC**, plus Home. **Learn** is reached from the IR group (the Learn pill in the IR header) rather than a separate tab. Groups the phone cannot use are hidden: IR without an emitter or bridge, NFC without NFC hardware. |
+| NFC tag reader | On NFC-capable devices, read NDEF tags: UID, detected technologies and text, link, MIME and external records. Read-only; tags are never written, formatted or erased. The NFC tab stays in the bottom bar and is disabled without NFC hardware. |
+| Hardware-group navigation | The bottom bar is grouped by hardware: **Wi-Fi**, **IR**, **Bluetooth** and **NFC**, plus Home. **Learn** is reached from the IR group (the Learn pill in the IR header) rather than a separate tab. Groups the phone cannot use stay in the bar but are disabled (dimmed, not tappable): IR without an emitter or bridge, NFC without NFC hardware. |
 | Blue / Dark theme | Two low-light Material 3 themes: **Blue** (deep navy with electric-blue accents) or **Dark** (graphite black with cool-blue accents), switchable in Settings → Appearance. Edge-to-edge layout and a custom adaptive icon. |
 | Learn custom IR signals | Capture through the companion Wi-Fi IR bridge, or paste alternating microsecond timings / Flipper-style raw blocks. Inspect the pulse train, test it, name it and save it as a button on a new or existing custom remote. |
 
@@ -29,8 +29,8 @@ Extra details:
 - **Private by design.** No account, no analytics, no cloud relay. Paired TVs, the client key, remotes and learned signals are stored only in the app's private data directory.
 - **Blue and Dark themes.** Pick the look in **Settings → Appearance**; the choice applies instantly and survives restarts.
 - **Bluetooth HID remote.** On Android 9+, open the **Bluetooth** tab to register the phone as a standard Bluetooth keyboard/media remote or HID mouse, pair it from the TV/PC's Bluetooth settings, then control the D-pad, media keys, volume, channel, power or the Touchpad. **Set name** changes the phone name shown while pairing. Android 8.0/8.1 devices keep Wi-Fi and IR control.
-- **NFC tag reading.** On phones with NFC, the NFC tab reads NDEF tags and displays text, links, MIME and external records together with the tag UID and technologies. No data is sent anywhere and tags are never modified.
-- **No dead hardware menus.** With no IR emitter and no bridge configured, the IR tab, Home **IR library** and **Learn IR** shortcuts and Home IR remotes section are hidden. Configure a bridge under Settings (or Learn → Setup) and they return; removing the bridge while on an IR screen returns you to Home. The NFC tab is likewise absent on tablets and phones without NFC.
+- **NFC tag reading.** On devices with NFC, the NFC tab reads NDEF tags and displays text, links, MIME and external records together with the tag UID and technologies. No data is sent anywhere and tags are never modified.
+- **Hardware menus stay put.** The bottom bar always shows Home, Wi-Fi, IR, Bluetooth and NFC. When this phone cannot use IR (no emitter and no bridge) or lacks NFC hardware, that tab stays visible but is dimmed and does nothing. The Home **IR library** and **Learn IR** shortcuts are disabled the same way; the Home IR remotes section is still shown only when IR is available. Configure a bridge under Settings and those controls become active; removing the bridge while on an IR screen returns you to Home and re-disables IR.
 - **Android 17 ready.** Targets API 37 and requests the new local-network runtime permission with an in-app explanation.
 
 ## Screenshots
@@ -49,17 +49,17 @@ The NFC reader is not pictured because the emulator used for screenshots has no 
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
 
-- `PowerRemote-0.75.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
-- `PowerRemote-0.75-debug.apk` — debuggable build
+- `PowerRemote-0.76.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
+- `PowerRemote-0.76-debug.apk` — debuggable build
 - `SHA256SUMS.txt` — checksums
 
 Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network shared with the TV for Android TV control, and either a phone with an IR blaster, a Wi-Fi IR bridge, or a TV. Bluetooth remote control additionally requires **Android 9 (API 28)** and a TV/PC/console that accepts standard Bluetooth HID keyboards or remotes. NFC tag reading requires NFC hardware and NFC turned on.
 
 ```powershell
-adb install -r "dist\PowerRemote-0.75.apk"
+adb install -r "dist\PowerRemote-0.76.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.75.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.76.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -73,7 +73,7 @@ The bottom navigation is grouped by hardware:
 - **NFC** — the read-only NFC tag reader.
 - **Home** — dashboard and paired-device overview.
 
-Groups the phone cannot use are hidden. IR needs a built-in emitter or a Wi-Fi IR bridge; NFC needs NFC hardware. Because Learn now lives inside IR, it is hidden along with the IR group.
+Groups the phone cannot use are disabled rather than removed: the IR and NFC tabs stay in the bottom bar, dimmed and non-tappable, when their hardware is absent. IR needs a built-in emitter or a Wi-Fi IR bridge; NFC needs NFC hardware. Because Learn now lives inside IR, its Home shortcut and the Learn screen are unavailable while IR is disabled.
 
 ### Android TV over Wi-Fi
 
@@ -105,7 +105,7 @@ Use **Set name** in the Bluetooth status card to choose the name the TV/PC shows
 
 ### Infrared remotes
 
-> The IR tab, its Home shortcuts and the **Learn** pill are hidden automatically when this phone has no IR emitter and no Wi-Fi IR bridge is configured. Add a bridge below or in Settings, and the IR screens return.
+> When this phone has no IR emitter and no Wi-Fi IR bridge configured, the IR tab stays in the bar but is disabled, the Home **IR library** and **Learn IR** shortcuts are disabled, and the Home IR remotes section is hidden. Add a bridge in Settings and those controls become active.
 
 Open the **IR** tab. The status card at the top shows which transport will be used:
 
@@ -211,7 +211,7 @@ versionName = 0.71 + build / 100, shown with two decimals
 versionCode = 2 + build
 ```
 
-The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `4`, for version `0.75`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
+The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `5`, for version `0.76`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
 
 ## Tests and verification
 
@@ -222,7 +222,7 @@ The test suite lives in `app/src/test`:
 - `TvIdentityTest` — generated X.509 self-signed certificate, key parsing, pairing-hash layout and only-the-last-four-code-chars semantics.
 - `BluetoothHidReportsTest` — HID report descriptor shape, keyboard/consumer/mouse report IDs, press/release payloads, mouse movement/button reports and every remote key mapping.
 - `NfcNdefParserTest` — NDEF text (UTF-8), URI prefixes, MIME, absolute URI, binary preview and malformed payload handling.
-- `UiStateIrVisibilityTest` — IR UI visibility follows the built-in emitter and configured bridge state; the NFC hardware flag is exposed to the UI.
+- `UiStateIrVisibilityTest` — IR UI visibility follows the built-in emitter and configured bridge state; the NFC hardware flag is exposed and unavailable hardware groups stay in the menu but report disabled.
 - `AcAssetTest` — bundled AC library parsing/presence.
 - `AppStateCodecTest` — persistence round-trip for TVs, remotes, signals, keys and bridge settings.
 - `AndroidTvProtocolIntegrationTest` — real loopback TLS + framed protobuf against a mock TV: pairing handshake, wrong-code rejection, completed pairing, queued key flushed after `remote_start`, pings, volume, app link and text.
@@ -239,17 +239,18 @@ Verified on an Android 17 (API 37) emulator:
 - Version `0.73`: fixed HID registration for vendor Bluetooth stacks that return `false` from `registerApp()` while registration is still pending, and added the touchpad/mouse mode. Verified on a **Xiaomi Pad 5** (Android 13): the HID combo profile registered and the app reached **Waiting for a TV or PC**. The mouse/keyboard/consumer reports are covered by JVM tests; no Bluetooth host was available for an end-to-end pairing test.
 - Version `0.74`: with no IR emitter and no configured bridge, the IR tab, Home **IR library** quick action and Home IR section were hidden. Saving a bridge made them return; removing the bridge from the IR settings screen navigated back to Home and hid the IR tab again.
 - Version `0.75`: navigation is grouped by hardware. On the Android 17 emulator the tabs were Home, Wi-Fi and Bluetooth without IR or NFC; configuring a bridge restored the IR tab and Home IR/Learn shortcuts. On the Mi 10T Pro the 0.75 release shows all five tabs (Home, Wi-Fi, IR, Bluetooth, NFC). On the Pad 5 the 0.75 release shows Home, Wi-Fi and Bluetooth; adding a bridge restored IR and the Learn pill, Learn opened from IR with a back arrow and no bottom bar, and removing the bridge returned to Home and hid IR.
+- Version `0.76`: unavailable hardware groups are shown and disabled instead of removed. On the emulator all five tabs were present; IR and NFC were disabled and the Home **IR library** / **Learn IR** quick actions were disabled; adding a bridge activated IR and those shortcuts while NFC stayed disabled. On the Mi 10T Pro all five groups were enabled. On the Pad 5 all five tabs were present with IR and NFC disabled; enabling and removing a bridge toggled IR and the Home shortcuts.
 
 ### Required real-device checks
 
 Every release is installed and smoke-tested on both of these physical devices before publishing:
 
-- **Xiaomi Mi 10T Pro** (`M2007J3SG`, Android 12 / MIUI 14). It reports both IR and NFC hardware, so the 0.75 tab bar shows all five groups. MIUI still blocks shell input injection (`INJECT_EVENTS`), so UI automation on this phone is limited to installing, launching and reading screens unless **USB debugging (Security settings)** is enabled.
-- **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`). It has neither IR nor NFC hardware, so the 0.75 tab bar shows Home, Wi-Fi and Bluetooth. Saving a Wi-Fi IR bridge restores the IR tab and Learn pill; removing the bridge from the IR settings screen returns to Home and hides them again.
+- **Xiaomi Mi 10T Pro** (`M2007J3SG`, Android 12 / MIUI 14). It reports both IR and NFC hardware, so in 0.76 all five groups are enabled. MIUI still blocks shell input injection (`INJECT_EVENTS`), so UI automation on this phone is limited to installing, launching and reading screens unless **USB debugging (Security settings)** is enabled.
+- **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`). It has neither IR nor NFC hardware; in 0.76 all five tabs remain visible, with IR and NFC disabled (dimmed, non-tappable). While no bridge is configured the Home **IR library** / **Learn IR** shortcuts are disabled too. Adding a bridge enables IR and those shortcuts; removing it returns to Home and disables them again.
 
-The `0.75` release was checked on both: installed and launched on the Mi 10T Pro (all five hardware-group tabs visible, including NFC), and the IR auto-hide / bridge-return / Learn-navigation / bridge-remove flow was exercised on the Pad 5 with the `0.75` release build. NFC tag scanning itself could not be exercised: no physical NFC tag was available, and the Mi 10T Pro's input-injection restriction prevented opening the NFC screen automatically.
+The `0.76` release was checked on both: installed and launched on the Mi 10T Pro (all five hardware-group tabs enabled), and the disabled-tab / bridge-enable / bridge-disable flow was exercised on the Pad 5 with the `0.76` release build. NFC tag scanning itself could not be exercised: no physical NFC tag was available, and the Mi 10T Pro's input-injection restriction prevented opening the NFC screen automatically.
 
-Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.75`:
+Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR or NFC hardware), done on `0.6+1` and later updated through `0.76`:
 
 - Installed the `0.6+1` release APK through the on-device package installer (with the MIUI/HyperOS fallback above) and confirmed the installed package reported `versionName=0.6+1`; later updated the same tablet through `0.71` and `0.73`, confirming the new version strings with the on-device installer.
 - Home, Android TV, IR library, IR remote, IR Signal Lab, IR settings and bridge configuration screens rendered correctly in landscape.
@@ -259,15 +260,16 @@ Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 
 - Force-stop/restart persistence of paired TV, IR remotes, learned signal and bridge settings; no app crashes or ANRs during the walkthrough.
 - Bluetooth HID on `0.73`: registered the HID combo profile after the vendor-stack registration fix and reached **Waiting for a TV or PC**; no host was available to complete pairing.
 - Hardware groups on `0.75`: installed the release APK; Home showed Home, Wi-Fi and Bluetooth when no IR bridge was present; adding, using and removing a bridge exercised the IR tab, Learn pill, Learn back navigation and IR auto-hide.
+- Hardware groups on `0.76`: all five tabs were present on the no-IR/no-NFC tablet; IR and NFC were disabled and untappable, adding a bridge enabled IR and the Home shortcuts, and removing it returned Home and disabled them again.
 
-The normal test run executes 49 tests and skips only the opt-in UI fixture.
+The normal test run executes 51 tests and skips only the opt-in UI fixture.
 
 Still not covered by hardware testing in this environment:
 
 - A physical Android TV / Google TV (the protocol was validated against a mock peer built from the public protocol description; pairing with real firmware can vary by TV model/firmware).
 - A phone with a working built-in IR emitter or an actual ESP32 bridge. Pattern generation, bridge wire format and the emit path are implemented and unit-tested, but the hardware-specific transmission was not physically observed.
 - A physical TV, computer or console paired as a Bluetooth HID host. The HID profile registered on the Android 17 emulator and on a Xiaomi Pad 5, but no host was available to complete pairing and verify key/mouse delivery over Bluetooth.
-- An end-to-end physical NFC tag scan. The NDEF parser is unit-tested and the NFC tab appears on the Mi 10T Pro, but no physical tag was available and MIUI's input-injection restriction prevented opening the NFC reader screen automatically in this environment.
+- An end-to-end physical NFC tag scan. The NDEF parser is unit-tested and the NFC tab is enabled on the Mi 10T Pro, but no physical tag was available and MIUI's input-injection restriction prevented opening the NFC reader screen automatically in this environment.
 
 ## Project structure
 
