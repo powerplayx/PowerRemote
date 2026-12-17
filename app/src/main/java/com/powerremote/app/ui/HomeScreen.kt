@@ -70,6 +70,7 @@ fun HomeScreen(
     onRequestLocalNetwork: () -> Unit,
 ) {
     val app = ui.app
+    val showIr = ui.irAvailable
     val activeTvId = ui.tvSession.tvId
     val activeTv = activeTvId?.let { id -> app.tvs.firstOrNull { it.id == id } }
     val permissionMissing = ui.localNetworkRequired && !ui.localNetworkGranted
@@ -111,6 +112,7 @@ fun HomeScreen(
                 onFindTv = openTvTab,
                 onBrowseIr = { viewModel.selectTab(Screen.IrRemotes) },
                 onLearn = { viewModel.selectTab(Screen.Learn) },
+                showIr = showIr,
             )
         }
         if (activeTv != null) {
@@ -149,24 +151,26 @@ fun HomeScreen(
                 }
             }
         }
-        item {
-            SectionHeader(
-                title = "IR remotes",
-                subtitle = if (app.remotes.isEmpty()) "Universal presets and learned signals" else "${app.remotes.size} saved · ${app.learnedButtonCount} learned",
-                actionLabel = "Library",
-                onAction = { viewModel.selectTab(Screen.IrRemotes) },
-            )
-        }
-        item {
-            if (app.remotes.isEmpty()) {
-                EmptyIrCard(onBrowse = { viewModel.selectTab(Screen.IrRemotes) })
-            } else {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(end = 4.dp),
-                ) {
-                    items(app.remotes, key = { it.id }) { remote ->
-                        IrMiniCard(remote = remote, onClick = { viewModel.navigate(Screen.IrRemoteDetail(remote.id)) })
+        if (showIr) {
+            item {
+                SectionHeader(
+                    title = "IR remotes",
+                    subtitle = if (app.remotes.isEmpty()) "Universal presets and learned signals" else "${app.remotes.size} saved · ${app.learnedButtonCount} learned",
+                    actionLabel = "Library",
+                    onAction = { viewModel.selectTab(Screen.IrRemotes) },
+                )
+            }
+            item {
+                if (app.remotes.isEmpty()) {
+                    EmptyIrCard(onBrowse = { viewModel.selectTab(Screen.IrRemotes) })
+                } else {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(end = 4.dp),
+                    ) {
+                        items(app.remotes, key = { it.id }) { remote ->
+                            IrMiniCard(remote = remote, onClick = { viewModel.navigate(Screen.IrRemoteDetail(remote.id)) })
+                        }
                     }
                 }
             }
@@ -301,6 +305,7 @@ private fun QuickActions(
     onFindTv: () -> Unit,
     onBrowseIr: () -> Unit,
     onLearn: () -> Unit,
+    showIr: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -313,13 +318,15 @@ private fun QuickActions(
             onClick = onFindTv,
             modifier = Modifier.weight(1f),
         )
-        QuickAction(
-            label = "IR library",
-            icon = Icons.Rounded.SettingsRemote,
-            accent = PrColors.Amber,
-            onClick = onBrowseIr,
-            modifier = Modifier.weight(1f),
-        )
+        if (showIr) {
+            QuickAction(
+                label = "IR library",
+                icon = Icons.Rounded.SettingsRemote,
+                accent = PrColors.Amber,
+                onClick = onBrowseIr,
+                modifier = Modifier.weight(1f),
+            )
+        }
         QuickAction(
             label = "Learn IR",
             icon = Icons.Rounded.Sensors,

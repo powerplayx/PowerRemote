@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bluetooth
@@ -51,13 +52,17 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -93,6 +99,8 @@ fun BluetoothRemoteScreen(
     val context = LocalContext.current
     val bluetooth = ui.bluetooth
     var controlMode by rememberSaveable { mutableIntStateOf(BLUETOOTH_MODE_REMOTE) }
+    var showDeviceNameDialog by rememberSaveable { mutableStateOf(false) }
+    var deviceNameDraft by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.refreshBluetooth()
@@ -180,6 +188,10 @@ fun BluetoothRemoteScreen(
                 primaryAction = primaryAction,
                 showStop = showStop,
                 onStop = viewModel::stopBluetoothRemote,
+                onSetName = {
+                    deviceNameDraft = bluetooth.localName.take(BluetoothAccess.MAX_DEVICE_NAME_LENGTH)
+                    showDeviceNameDialog = true
+                },
             )
         }
         if (bluetooth.stage == BluetoothRemoteStage.CONNECTED) {
@@ -205,6 +217,60 @@ fun BluetoothRemoteScreen(
             BluetoothHelpCard(state = bluetooth)
         }
     }
+
+    if (showDeviceNameDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeviceNameDialog = false },
+            containerColor = PrColors.SurfaceAlt,
+            titleContentColor = PrColors.TextPrimary,
+            textContentColor = PrColors.TextSecondary,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text("Device name") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = deviceNameDraft,
+                        onValueChange = { value ->
+                            if (value.length <= BluetoothAccess.MAX_DEVICE_NAME_LENGTH) {
+                                deviceNameDraft = value
+                            }
+                        },
+                        singleLine = true,
+                        label = { Text("Name shown to PC/TV") },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                        ),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "This is the name a PC or TV shows while pairing. Up to ${BluetoothAccess.MAX_DEVICE_NAME_LENGTH} characters. Changing it requires restarting the Bluetooth remote.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PrColors.TextMuted,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (viewModel.setBluetoothDeviceName(deviceNameDraft)) {
+                            showDeviceNameDialog = false
+                        }
+                    },
+                    enabled = deviceNameDraft.isNotBlank(),
+                ) {
+                    Text("Apply", color = PrColors.Cyan, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeviceNameDialog = false }) {
+                    Text("Cancel", color = PrColors.TextSecondary)
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -214,6 +280,7 @@ private fun BluetoothStatusCard(
     primaryAction: (() -> Unit)?,
     showStop: Boolean,
     onStop: () -> Unit,
+    onSetName: () -> Unit,
 ) {
     val accent: Color
     val icon: ImageVector
@@ -324,13 +391,29 @@ private fun BluetoothStatusCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = PrColors.TextSecondary,
             )
-            if (showLocalName && state.localName.isNotBlank()) {
+            if (showLocalName) {
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "This phone's Bluetooth name: ${state.localName}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = PrColors.TextMuted,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Device name: ${state.localName.ifBlank { "Unknown" }}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PrColors.TextMuted,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = "Set name",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = PrColors.Cyan,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onSetName)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
             }
             if (primaryAction != null || showStop) {
                 Spacer(Modifier.height(14.dp))

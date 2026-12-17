@@ -1,5 +1,6 @@
 package com.powerremote.app.bt
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
@@ -10,6 +11,8 @@ import androidx.core.content.ContextCompat
 
 /** Small permission / adapter helper shared by the HID controller and its UI. */
 object BluetoothAccess {
+    const val MAX_DEVICE_NAME_LENGTH = 48
+
     fun requiredPermissions(): Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         arrayOf(
             Manifest.permission.BLUETOOTH_CONNECT,
@@ -46,5 +49,14 @@ object BluetoothAccess {
         adapter.name.orEmpty()
     } catch (error: SecurityException) {
         ""
+    }
+
+    @SuppressLint("MissingPermission")
+    fun setLocalName(adapter: BluetoothAdapter, name: String): Boolean = try {
+        adapter.setName(name)
+    } catch (error: SecurityException) {
+        false
+    } catch (error: IllegalArgumentException) {
+        false
     }
 }

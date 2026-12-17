@@ -64,6 +64,7 @@ fun PowerRemoteApp(
     val ui by viewModel.ui.collectAsState()
     PowerRemoteTheme(theme = ui.app.theme) {
         val snackbarHostState = remember { SnackbarHostState() }
+        val visibleTabs = if (ui.irAvailable) bottomTabs else bottomTabs.filterNot { it.tab == Tab.IR }
 
         LaunchedEffect(ui.message?.id) {
             val message = ui.message ?: return@LaunchedEffect
@@ -73,6 +74,15 @@ fun PowerRemoteApp(
 
         BackHandler(enabled = ui.nav.stack.size > 1) {
             viewModel.back()
+        }
+
+        LaunchedEffect(ui.irAvailable, ui.nav.current) {
+            if (!ui.irAvailable) {
+                when (ui.nav.current) {
+                    Screen.IrRemotes, is Screen.IrRemoteDetail -> viewModel.selectTab(Screen.Home)
+                    else -> Unit
+                }
+            }
         }
 
         PrBackground {
@@ -104,7 +114,7 @@ fun PowerRemoteApp(
                                     containerColor = PrColors.NavBar,
                                     tonalElevation = 0.dp,
                                 ) {
-                                    bottomTabs.forEach { item ->
+                                    visibleTabs.forEach { item ->
                                         NavigationBarItem(
                                             selected = ui.nav.selectedTab == item.tab,
                                             onClick = {

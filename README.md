@@ -2,7 +2,7 @@
 
 **One dark, focused Android app for Android TV over Wi-Fi, universal infrared, and Bluetooth HID remotes.**
 
-[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.73** (build 2)
+[Repository](https://github.com/powerplayx/PowerRemote) · [Releases](https://github.com/powerplayx/PowerRemote/releases) · **Version 0.74** (build 3)
 
 PowerRemote pairs with Android TV / Google TV devices using the Android TV Remote v2 protocol, replaces physical infrared remotes with a protocol-aware TV library and full-state air-conditioner captures, learns new infrared signals through a small Wi-Fi IR bridge or raw-timing input, and can act as a standard Bluetooth HID keyboard, media remote and touchpad for TVs, consoles and computers.
 
@@ -16,7 +16,8 @@ PowerRemote pairs with Android TV / Google TV devices using the Android TV Remot
 | --- | --- |
 | Android TV control over Wi-Fi | Native Android TV Remote v2 client: mDNS discovery + manual IP pairing, TLS with a generated client identity, 6-character code entry, D-pad, volume/channel, transport keys, quick app links, TV keyboard text input, live power and volume feedback. |
 | Infrared universal remote | Built-in `ConsumerIrManager` transmitter for phones with an IR blaster, a bundled library of TV and air-conditioner presets, plus a Wi-Fi IR bridge transport for phones without one. |
-| Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, left/right/middle clicks and two-finger scrolling. No app is needed on the target device. |
+| Bluetooth remote (Android 9+) | Registers the phone as a standard Bluetooth HID combo device (keyboard + consumer control + relative mouse) so it can pair directly with TVs, consoles and computers. Remote mode has D-pad, OK, Back, Home, Menu, volume, channel, playback and power keys; Touchpad mode adds pointer movement, left/right/middle clicks and two-finger scrolling. An editable device name controls what the TV/PC shows while pairing. No app is needed on the target device. |
+| IR UI follows hardware | The IR tab and its Home shortcuts are hidden automatically unless the phone has a built-in IR emitter or a Wi-Fi IR bridge is configured. Adding a bridge brings the IR screens back. |
 | Blue / Dark theme | Two low-light Material 3 themes: **Blue** (deep navy with electric-blue accents) or **Dark** (graphite black with cool-blue accents), switchable in Settings → Appearance. Edge-to-edge layout and a custom adaptive icon. |
 | Learn custom IR signals | Capture through the companion Wi-Fi IR bridge, or paste alternating microsecond timings / Flipper-style raw blocks. Inspect the pulse train, test it, name it and save it as a button on a new or existing custom remote. |
 
@@ -26,7 +27,8 @@ Extra details:
 - **Pulse-train monitor.** Every press displays the generated carrier frequency, protocol, segment count, duration and a waveform.
 - **Private by design.** No account, no analytics, no cloud relay. Paired TVs, the client key, remotes and learned signals are stored only in the app's private data directory.
 - **Blue and Dark themes.** Pick the look in **Settings → Appearance**; the choice applies instantly and survives restarts.
-- **Bluetooth HID remote.** On Android 9+, open the **Bluetooth** tab to register the phone as a standard Bluetooth keyboard/media remote or HID mouse, pair it from the TV/PC's Bluetooth settings, then control the D-pad, media keys, volume, channel, power or the Touchpad. Android 8.0/8.1 devices keep Wi-Fi and IR control.
+- **Bluetooth HID remote.** On Android 9+, open the **Bluetooth** tab to register the phone as a standard Bluetooth keyboard/media remote or HID mouse, pair it from the TV/PC's Bluetooth settings, then control the D-pad, media keys, volume, channel, power or the Touchpad. **Set name** changes the phone name shown while pairing. Android 8.0/8.1 devices keep Wi-Fi and IR control.
+- **No dead IR menus.** With no IR emitter and no bridge configured, the IR tab, Home **IR library** shortcut and Home IR remotes section are hidden. Configure a bridge under Settings (or Learn → Setup) and they return; removing the bridge while on an IR screen returns you to Home.
 - **Android 17 ready.** Targets API 37 and requests the new local-network runtime permission with an in-app explanation.
 
 ## Screenshots
@@ -43,17 +45,17 @@ Themes: [Blue home](docs/screenshots/home.png) · [Dark home](docs/screenshots/h
 
 The ready-to-sideload builds are in [`dist/`](dist) and attached to the [latest GitHub release](https://github.com/powerplayx/PowerRemote/releases/latest):
 
-- `PowerRemote-0.73.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
-- `PowerRemote-0.73-debug.apk` — debuggable build
+- `PowerRemote-0.74.apk` — release build (R8 minified, signed with the debug keystore so it installs directly)
+- `PowerRemote-0.74-debug.apk` — debuggable build
 - `SHA256SUMS.txt` — checksums
 
 Requirements: **Android 8.0 (API 26) or newer**, a 2.4/5 GHz Wi-Fi network shared with the TV for Android TV control, and either a phone with an IR blaster, a Wi-Fi IR bridge, or a TV. Bluetooth remote control additionally requires **Android 9 (API 28)** and a TV/PC/console that accepts standard Bluetooth HID keyboards or remotes.
 
 ```powershell
-adb install -r "dist\PowerRemote-0.73.apk"
+adb install -r "dist\PowerRemote-0.74.apk"
 ```
 
-You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.73.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
+You can also copy the APK to the phone and open it with the system package installer. On MIUI/HyperOS, `adb install` may be blocked unless **Developer options → Install via USB** (and, on some builds, **USB debugging (Security settings)**) is enabled; installing the APK manually from a file manager works as a fallback. On MIUI/HyperOS builds without a SIM (where those toggles can be unavailable), this fallback is the practical route: push the APK to Download (`adb push "dist\PowerRemote-0.74.apk" /sdcard/Download/`), open it from a file manager or with `termux-open` from Termux, choose **Package installer**, and allow installs from that source when prompted. The release APK is currently signed with the Android debug key for easy sideloading. Replace the signing config with your own keystore before distributing it on a store.
 
 ## Using PowerRemote
 
@@ -83,7 +85,11 @@ Android 9 introduced the `BluetoothHidDevice` profile, which lets an app present
 
 The descriptor exposes report 1 as an 8-byte keyboard report, report 2 as a 16-bit consumer-control report (volume, media, channel, home and power) and report 3 as a 4-byte relative mouse report (buttons, X, Y, wheel). D-pad directions, OK, Back and Menu use standard keyboard usages. No app or driver is required on the TV/PC. Support varies by target firmware: some TVs only accept their own brand's Bluetooth remote, in which case use **Android TV** over Wi-Fi or **IR**.
 
+Use **Set name** in the Bluetooth status card to choose the name the TV/PC shows while pairing (up to 48 characters). The Android Bluetooth name is updated immediately; stop and start the remote to apply the new name to the HID profile.
+
 ### Infrared remotes
+
+> The IR tab and its Home shortcuts are hidden automatically when this phone has no IR emitter and no Wi-Fi IR bridge is configured. Add a bridge below or in Settings, and the IR screens return.
 
 Open the **IR** tab. The status card at the top shows which transport will be used:
 
@@ -178,7 +184,7 @@ versionName = 0.71 + build / 100, shown with two decimals
 versionCode = 2 + build
 ```
 
-The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `2`, for version `0.73`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
+The build number is resolved from `-PbuildNumber=N`, the `BUILD_NUMBER` environment variable, then `build-number.txt` (currently `3`, for version `0.74`). APKs are named `PowerRemote-<version>.apk` and `PowerRemote-<version>-debug.apk`.
 
 ## Tests and verification
 
@@ -188,6 +194,7 @@ The test suite lives in `app/src/test`:
 - `IrProtocolsTest` — NEC, Samsung32 and SIRC12 pulse-distance decoding, normalized/repeat behaviour, raw parser (plain, Flipper block, invalid input) and TV preset coverage.
 - `TvIdentityTest` — generated X.509 self-signed certificate, key parsing, pairing-hash layout and only-the-last-four-code-chars semantics.
 - `BluetoothHidReportsTest` — HID report descriptor shape, keyboard/consumer/mouse report IDs, press/release payloads, mouse movement/button reports and every remote key mapping.
+- `UiStateIrVisibilityTest` — IR UI visibility follows the built-in emitter and configured bridge state.
 - `AcAssetTest` — bundled AC library parsing/presence.
 - `AppStateCodecTest` — persistence round-trip for TVs, remotes, signals, keys and bridge settings.
 - `AndroidTvProtocolIntegrationTest` — real loopback TLS + framed protobuf against a mock TV: pairing handshake, wrong-code rejection, completed pairing, queued key flushed after `remote_start`, pings, volume, app link and text.
@@ -202,6 +209,7 @@ Verified on an Android 17 (API 37) emulator:
 - Version `0.71` (two-decimal versioning plus Blue/Dark themes): installed `versionName=0.71` / `versionCode=2`; switched Blue ↔ Dark in Settings and confirmed the choice survived force-stop/restart; Home, Android TV, IR, AC, Learn and Settings screens rendered correctly.
 - Version `0.72` Bluetooth remote: granted Nearby devices, registered the HID keyboard + consumer-control profile (`HID_DEVICE`), made the emulator discoverable, verified Bluetooth on/off setup and clean stop, and checked the Bluetooth setup screen. No physical Bluetooth host was available, so end-to-end key delivery to a TV/PC was not observed.
 - Version `0.73`: fixed HID registration for vendor Bluetooth stacks that return `false` from `registerApp()` while registration is still pending, and added the touchpad/mouse mode. Verified on a **Xiaomi Pad 5** (Android 13): the HID combo profile registered and the app reached **Waiting for a TV or PC**. The mouse/keyboard/consumer reports are covered by JVM tests; no Bluetooth host was available for an end-to-end pairing test.
+- Version `0.74`: with no IR emitter and no configured bridge, the IR tab, Home **IR library** quick action and Home IR section were hidden. Saving a bridge made them return; removing the bridge from the IR settings screen navigated back to Home and hid the IR tab again.
 
 Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 13 / HyperOS `V816.0.6.0.TKXMIXM`, 2560×1600 landscape, 360 dpi, system font scale 1.4, no IR emitter), done on `0.6+1` and later updated through `0.73`:
 
@@ -213,7 +221,7 @@ Earlier physical-device walkthrough on a **Xiaomi Pad 5** (`21051182G`, Android 
 - Force-stop/restart persistence of paired TV, IR remotes, learned signal and bridge settings; no app crashes or ANRs during the walkthrough.
 - Bluetooth HID on `0.73`: registered the HID combo profile after the vendor-stack registration fix and reached **Waiting for a TV or PC**; no host was available to complete pairing.
 
-The normal test run executes 37 tests and skips only the opt-in UI fixture.
+The normal test run executes 41 tests and skips only the opt-in UI fixture.
 
 Still not covered by hardware testing in this environment:
 

@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 @TargetApi(Build.VERSION_CODES.P)
 internal class BluetoothHidPlatform(
     context: Context,
+    deviceName: String,
     private val listener: Listener,
 ) {
     interface Listener {
@@ -32,7 +33,7 @@ internal class BluetoothHidPlatform(
     private val appContext = context.applicationContext
     private val mainExecutor = ContextCompat.getMainExecutor(appContext)
     private val sdpSettings = BluetoothHidDeviceAppSdpSettings(
-        "PowerRemote Remote",
+        deviceName.ifBlank { "PowerRemote Remote" },
         "Bluetooth keyboard, media remote and touchpad",
         "PowerRemote",
         BluetoothHidDevice.SUBCLASS1_COMBO,

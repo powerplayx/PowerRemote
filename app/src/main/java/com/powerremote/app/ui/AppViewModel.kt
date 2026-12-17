@@ -16,9 +16,11 @@ import com.powerremote.app.data.IrPreset
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.IrSignal
 import com.powerremote.app.data.TvDevice
+import com.powerremote.app.bt.BluetoothAccess
 import com.powerremote.app.bt.BluetoothHidRemote
 import com.powerremote.app.bt.BluetoothMouseButton
 import com.powerremote.app.bt.BluetoothRemoteKey
+import com.powerremote.app.bt.BluetoothRemoteStage
 import com.powerremote.app.bt.BluetoothRemoteState
 import com.powerremote.app.ir.BridgeInfo
 import com.powerremote.app.ir.IrBridgeClient
@@ -147,7 +149,11 @@ data class UiState(
     val localNetworkGranted: Boolean = true,
     val emitterAvailable: Boolean = false,
     val bluetooth: BluetoothRemoteState = BluetoothRemoteState(),
-)
+) {
+    /** Show the IR tab and shortcuts only when this phone can actually send IR. */
+    val irAvailable: Boolean
+        get() = emitterAvailable || app.bridgeUrl.isNotBlank()
+}
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = AppRepository(application)
@@ -261,6 +267,32 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun sendBluetoothMouseScroll(wheel: Int) {
         bluetoothRemote.scrollMouse(wheel)
+    }
+
+    fun setBluetoothDeviceName(rawName: String): Boolean {
+        val name = rawName.trim()
+        if (name.isEmpty()) {
+            showMessage("Device name can't be empty.")
+            return false
+        }
+        if (name.length > BluetoothAccess.MAX_DEVICE_NAME_LENGTH) {
+            showMessage("Device name must be at most ${BluetoothAccess.MAX_DEVICE_NAME_LENGTH} characters.")
+            return false
+        }
+        val wasActive = bluetoothRemote.state.value.stage.let {
+            it == BluetoothRemoteStage.STARTING ||
+                it == BluetoothRemoteStage.WAITING_FOR_HOST ||
+                it == BluetoothRemoteStage.CONNECTED
+        }
+        if (!bluetoothRemote.renameLocalDevice(name)) {
+            showMessage("Couldn't change the Bluetooth device name. Make sure Bluetooth is on and try again.")
+            return false
+        }
+        showMessage(
+            if (wasActive) "Device name set to $name. Stop and start the Bluetooth remote to apply it."
+            else "Device name set to $name.",
+        )
+        return true
     }
 
     // ---------------------------------------------------------------------

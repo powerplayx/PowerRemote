@@ -34,6 +34,7 @@ class BluetoothHidRemote(context: Context) {
     private var registered = false
     private var hostName = ""
     private var hostAddress = ""
+    private var preferredLocalName = ""
     private var startTimeoutJob: Job? = null
     private var closing = false
     private val reportMutex = Mutex()
@@ -198,7 +199,8 @@ class BluetoothHidRemote(context: Context) {
         }
 
         dropPlatform()
-        val localName = BluetoothAccess.localName(adapter)
+        val localName = preferredLocalName.ifBlank { BluetoothAccess.localName(adapter) }
+        preferredLocalName = ""
         _state.value = BluetoothRemoteState(
             stage = BluetoothRemoteStage.STARTING,
             localName = localName,
@@ -210,7 +212,7 @@ class BluetoothHidRemote(context: Context) {
                 fail("Bluetooth HID didn't start. This phone may not support the Bluetooth HID Device profile.")
             }
         }
-        val newPlatform = BluetoothHidPlatform(appContext, listener)
+        val newPlatform = BluetoothHidPlatform(appContext, localName, listener)
         platform = newPlatform
         if (!newPlatform.start()) {
             fail("Couldn't open the Bluetooth HID profile. Make sure Bluetooth is on and try again.")
@@ -278,6 +280,39 @@ class BluetoothHidRemote(context: Context) {
     }
 
     fun scrollMouse(wheel: Int): Boolean = moveMouse(0, 0, wheel)
+
+    /**
+     * Renames the Bluetooth adapter, which is the name a TV/PC shows while
+     * pairing. The new name is used for the HID SDP record the next time the
+     * remote is started.
+     */
+    fun renameLocalDevice(rawName: String): Boolean {
+        if (closing) return false
+        val name = rawName.trim()
+        if (name.isEmpty() || name.length > BluetoothAccess.MAX_DEVICE_NAME_LENGTH) return false
+        if (!BluetoothAccess.hasBluetoothFeature(appContext)) return false
+        if (!BluetoothAccess.hasRuntimePermissions(appContext)) {
+            refresh()
+            return false
+        }
+        val adapter = BluetoothAccess.adapter(appContext) ?: return false
+        if (!runCatching { adapter.isEnabled }.getOrDefault(false)) {
+            refresh()
+            return false
+        }
+        if (!BluetoothAccess.setLocalName(adapter, name)) return false
+
+        preferredLocalName = name
+        _state.update { it.copy(localName = name) }
+        val active = _state.value.stage == BluetoothRemoteStage.STARTING ||
+            _state.value.stage == BluetoothRemoteStage.WAITING_FOR_HOST ||
+            _state.value.stage == BluetoothRemoteStage.CONNECTED
+        if (!active) {
+            refresh()
+            _state.update { it.copy(localName = name) }
+        }
+        return true
+    }
 
     fun close() {
         if (closing) return
