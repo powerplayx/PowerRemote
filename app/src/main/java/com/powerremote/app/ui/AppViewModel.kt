@@ -29,6 +29,7 @@ import com.powerremote.app.ir.IrPresets
 import com.powerremote.app.ir.IrTransmitter
 import com.powerremote.app.ir.RawIrParser
 import com.powerremote.app.ir.TransmitOutcome
+import com.powerremote.app.nfc.NfcAccess
 import com.powerremote.app.tv.AndroidTvClient
 import com.powerremote.app.tv.InvalidPairingCodeException
 import com.powerremote.app.tv.TvConnectionStatus
@@ -57,12 +58,13 @@ sealed interface Screen {
     data object IrRemotes : Screen
     data object Learn : Screen
     data object Bluetooth : Screen
+    data object Nfc : Screen
     data object Settings : Screen
     data class TvRemote(val tvId: String) : Screen
     data class IrRemoteDetail(val remoteId: String) : Screen
 }
 
-enum class Tab { HOME, TVS, IR, LEARN, BLUETOOTH }
+enum class Tab { HOME, WIFI, IR, BLUETOOTH, NFC }
 
 data class NavState(
     val stack: List<Screen> = listOf(Screen.Home),
@@ -71,10 +73,10 @@ data class NavState(
     val selectedTab: Tab
         get() = when (current) {
             Screen.Home -> Tab.HOME
-            Screen.Tvs, is Screen.TvRemote -> Tab.TVS
-            Screen.IrRemotes, is Screen.IrRemoteDetail -> Tab.IR
-            Screen.Learn -> Tab.LEARN
+            Screen.Tvs, is Screen.TvRemote -> Tab.WIFI
+            Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.Learn -> Tab.IR
             Screen.Bluetooth -> Tab.BLUETOOTH
+            Screen.Nfc -> Tab.NFC
             Screen.Settings -> Tab.HOME
         }
 }
@@ -149,6 +151,7 @@ data class UiState(
     val localNetworkGranted: Boolean = true,
     val emitterAvailable: Boolean = false,
     val bluetooth: BluetoothRemoteState = BluetoothRemoteState(),
+    val nfcHardwareAvailable: Boolean = false,
 ) {
     /** Show the IR tab and shortcuts only when this phone can actually send IR. */
     val irAvailable: Boolean
@@ -171,6 +174,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             localNetworkRequired = localNetworkRequired,
             localNetworkGranted = !localNetworkRequired,
             emitterAvailable = transmitter.hasEmitter,
+            nfcHardwareAvailable = NfcAccess.hasHardware(application),
         ),
     )
     val ui: StateFlow<UiState> = _ui.asStateFlow()

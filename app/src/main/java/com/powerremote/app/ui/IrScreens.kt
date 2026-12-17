@@ -101,6 +101,20 @@ fun IrRemotesScreen(
             ScreenHeader(
                 title = "IR remotes",
                 subtitle = "Universal library · learned signals · raw control",
+                trailing = {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(100.dp))
+                            .clickable(role = Role.Button) { viewModel.navigate(Screen.Learn) },
+                    ) {
+                        Pill(
+                            text = "Learn",
+                            color = PrColors.Violet,
+                            background = PrColors.VioletSoft,
+                            leadingIcon = Icons.Rounded.Sensors,
+                        )
+                    }
+                },
             )
         }
         item {
@@ -135,7 +149,7 @@ fun IrRemotesScreen(
                         Spacer(Modifier.height(14.dp))
                         SecondaryButton(
                             text = "Learn a custom signal",
-                            onClick = { viewModel.selectTab(Screen.Learn) },
+                            onClick = { viewModel.navigate(Screen.Learn) },
                             icon = Icons.Rounded.Sensors,
                             modifier = Modifier.fillMaxWidth(),
                             contentColor = PrColors.Violet,
@@ -183,7 +197,7 @@ fun IrRemotesScreen(
                         CategoryIcon(category = DeviceCategory.CUSTOM, size = 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            "Preset library is loading or empty for this category. Learned signals are always available in the Learn tab.",
+                            "Preset library is loading or empty for this category. Learned signals are always available in the Learn screen.",
                             style = MaterialTheme.typography.bodySmall,
                             color = PrColors.TextSecondary,
                         )
@@ -485,7 +499,7 @@ fun IrRemoteScreen(
                                 leadingIcon = { Icon(Icons.Rounded.Sensors, contentDescription = null, tint = PrColors.Violet) },
                                 onClick = {
                                     menuOpen = false
-                                    viewModel.selectTab(Screen.Learn)
+                                    viewModel.navigate(Screen.Learn)
                                 },
                             )
                             DropdownMenuItem(

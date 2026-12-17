@@ -264,7 +264,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     InfoLine(
                         icon = Icons.Rounded.Tv,
-                        text = "Pair from the Android TV tab. The TV shows a 6-character code; enter it in PowerRemote to finish.",
+            text = "Pair from the Wi-Fi tab. The TV shows a 6-character code; enter it in PowerRemote to finish.",
                     )
                     InfoLine(
                         icon = Icons.Rounded.WifiTethering,

@@ -11,9 +11,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.SettingsRemote
-import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -45,15 +45,15 @@ private data class BottomTab(
 
 private val bottomTabs = listOf(
     BottomTab(Tab.HOME, Screen.Home, "Home", Icons.Rounded.Home),
-    BottomTab(Tab.TVS, Screen.Tvs, "Android TV", Icons.Rounded.Tv),
+    BottomTab(Tab.WIFI, Screen.Tvs, "Wi-Fi", Icons.Rounded.Wifi),
     BottomTab(Tab.IR, Screen.IrRemotes, "IR", Icons.Rounded.SettingsRemote),
     BottomTab(Tab.BLUETOOTH, Screen.Bluetooth, "Bluetooth", Icons.Rounded.Bluetooth),
-    BottomTab(Tab.LEARN, Screen.Learn, "Learn", Icons.Rounded.Sensors),
+    BottomTab(Tab.NFC, Screen.Nfc, "NFC", Icons.Rounded.Nfc),
 )
 
 private fun Screen.showsBottomBar(): Boolean = when (this) {
-    Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Bluetooth, Screen.Learn -> true
-    Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
+    Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Bluetooth, Screen.Nfc -> true
+    Screen.Learn, Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
 }
 
 @Composable
@@ -64,7 +64,13 @@ fun PowerRemoteApp(
     val ui by viewModel.ui.collectAsState()
     PowerRemoteTheme(theme = ui.app.theme) {
         val snackbarHostState = remember { SnackbarHostState() }
-        val visibleTabs = if (ui.irAvailable) bottomTabs else bottomTabs.filterNot { it.tab == Tab.IR }
+        val visibleTabs = bottomTabs.filter { item ->
+            when (item.tab) {
+                Tab.IR -> ui.irAvailable
+                Tab.NFC -> ui.nfcHardwareAvailable
+                else -> true
+            }
+        }
 
         LaunchedEffect(ui.message?.id) {
             val message = ui.message ?: return@LaunchedEffect
@@ -76,12 +82,15 @@ fun PowerRemoteApp(
             viewModel.back()
         }
 
-        LaunchedEffect(ui.irAvailable, ui.nav.current) {
+        LaunchedEffect(ui.irAvailable, ui.nfcHardwareAvailable, ui.nav.current) {
             if (!ui.irAvailable) {
                 when (ui.nav.current) {
-                    Screen.IrRemotes, is Screen.IrRemoteDetail -> viewModel.selectTab(Screen.Home)
+                    Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.Learn -> viewModel.selectTab(Screen.Home)
                     else -> Unit
                 }
+            }
+            if (!ui.nfcHardwareAvailable && ui.nav.current == Screen.Nfc) {
+                viewModel.selectTab(Screen.Home)
             }
         }
 
@@ -169,7 +178,9 @@ fun PowerRemoteApp(
                                 ui = ui,
                                 viewModel = viewModel,
                                 onOpenSettings = { viewModel.navigate(Screen.Settings) },
+                                onBack = viewModel::back,
                             )
+                            Screen.Nfc -> NfcScreen(ui = ui)
                             Screen.Bluetooth -> BluetoothRemoteScreen(
                                 ui = ui,
                                 viewModel = viewModel,

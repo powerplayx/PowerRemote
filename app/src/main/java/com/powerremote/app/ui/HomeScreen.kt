@@ -94,7 +94,7 @@ fun HomeScreen(
                 app = app,
                 onFindTv = openTvTab,
                 onBrowseIr = { viewModel.selectTab(Screen.IrRemotes) },
-                onLearn = { viewModel.selectTab(Screen.Learn) },
+                onLearn = { viewModel.navigate(Screen.Learn) },
             )
         }
         if (permissionMissing) {
@@ -111,7 +111,7 @@ fun HomeScreen(
             QuickActions(
                 onFindTv = openTvTab,
                 onBrowseIr = { viewModel.selectTab(Screen.IrRemotes) },
-                onLearn = { viewModel.selectTab(Screen.Learn) },
+                onLearn = { viewModel.navigate(Screen.Learn) },
                 showIr = showIr,
             )
         }
@@ -327,13 +327,15 @@ private fun QuickActions(
                 modifier = Modifier.weight(1f),
             )
         }
-        QuickAction(
-            label = "Learn IR",
-            icon = Icons.Rounded.Sensors,
-            accent = PrColors.Violet,
-            onClick = onLearn,
-            modifier = Modifier.weight(1f),
-        )
+        if (showIr) {
+            QuickAction(
+                label = "Learn IR",
+                icon = Icons.Rounded.Sensors,
+                accent = PrColors.Violet,
+                onClick = onLearn,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

@@ -217,7 +217,7 @@ private fun MissingTvScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         GlowCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "This TV is no longer paired. Go back and pair it again from the Android TV tab.",
+            text = "This TV is no longer paired. Go back and pair it again from the Wi-Fi tab.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = PrColors.TextSecondary,
             )

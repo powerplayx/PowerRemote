@@ -33,4 +33,10 @@ class UiStateIrVisibilityTest {
             ).irAvailable,
         )
     }
+
+    @Test
+    fun nfcHardwareAvailabilityIsExposed() {
+        assertFalse(UiState().nfcHardwareAvailable)
+        assertTrue(UiState(nfcHardwareAvailable = true).nfcHardwareAvailable)
+    }
 }

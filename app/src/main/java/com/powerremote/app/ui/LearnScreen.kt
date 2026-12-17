@@ -81,6 +81,7 @@ fun LearnScreen(
     ui: UiState,
     viewModel: AppViewModel,
     onOpenSettings: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     var rawInput by rememberSaveable { mutableStateOf("") }
     var targetId by rememberSaveable { mutableStateOf("new") }
@@ -118,6 +119,7 @@ fun LearnScreen(
             ScreenHeader(
                 title = "IR Signal Lab",
                 subtitle = "Capture, inspect, and keep any infrared signal",
+                onBack = onBack,
             )
         }
         if (captured == null) {
