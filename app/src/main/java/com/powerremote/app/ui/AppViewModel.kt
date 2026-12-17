@@ -1,9 +1,11 @@
 package com.powerremote.app.ui
 
 import android.app.Application
+import android.net.Uri
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.powerremote.app.BuildConfig
 import com.powerremote.app.data.AcPresetStore
 import com.powerremote.app.data.AppTheme
 import com.powerremote.app.data.AppRepository
@@ -11,12 +13,14 @@ import com.powerremote.app.data.AppState
 import com.powerremote.app.data.ButtonKind
 import com.powerremote.app.data.DeviceCategory
 import com.powerremote.app.data.DiscoveredTv
+import com.powerremote.app.data.IrBackupCodec
 import com.powerremote.app.data.IrButton
 import com.powerremote.app.data.IrPreset
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.data.IrSignal
 import com.powerremote.app.data.guidedIrSourceKey
 import com.powerremote.app.data.guidedTestButton
+import com.powerremote.app.data.mergeIrRemotes
 import com.powerremote.app.data.TvDevice
 import com.powerremote.app.bt.BluetoothAccess
 import com.powerremote.app.bt.BluetoothHidRemote
@@ -38,6 +42,7 @@ import com.powerremote.app.tv.TvConnectionStatus
 import com.powerremote.app.tv.TvDiscovery
 import com.powerremote.app.tv.TvPairingSession
 import com.powerremote.app.tv.TvProtocolException
+import com.powerremote.app.tv.TvReconnectPolicy
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -47,6 +52,7 @@ import javax.net.ssl.SSLException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -191,6 +197,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private var activeClient: AndroidTvClient? = null
     private var activeClientJob: Job? = null
+    private var tvRetryJob: Job? = null
+    private var tvRetryAttempts = 0
     private var pairingSession: TvPairingSession? = null
     private var pairingJob: Job? = null
     private var discoveryJob: Job? = null
@@ -529,6 +537,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun connectTv(tvId: String) {
+        tvRetryJob?.cancel()
+        tvRetryJob = null
+        tvRetryAttempts = 0
+        startTvConnection(tvId)
+    }
+
+    private fun startTvConnection(tvId: String) {
         val tv = _ui.value.app.tvs.firstOrNull { it.id == tvId } ?: return
         val existing = activeClient
         if (existing != null && _ui.value.tvSession.tvId == tvId &&
@@ -569,10 +584,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         ),
                     )
                 }
+                when (snapshot.status) {
+                    TvConnectionStatus.CONNECTED -> {
+                        tvRetryAttempts = 0
+                        tvRetryJob?.cancel()
+                        tvRetryJob = null
+                    }
+                    TvConnectionStatus.ERROR -> scheduleTvRetry(tvId)
+                    else -> Unit
+                }
                 mergeTvDetails(tvId, snapshot.vendor, snapshot.model)
             }
         }
         client.connect()
+    }
+
+    private fun scheduleTvRetry(tvId: String) {
+        if (tvRetryJob?.isActive == true) return
+        val retryDelay = TvReconnectPolicy.delayMs(tvRetryAttempts)
+        tvRetryAttempts += 1
+        tvRetryJob = viewModelScope.launch {
+            delay(retryDelay)
+            tvRetryJob = null
+            val current = _ui.value
+            if (current.tvSession.tvId == tvId &&
+                current.tvSession.status == TvConnectionStatus.ERROR &&
+                activeClient != null
+            ) {
+                startTvConnection(tvId)
+            }
+        }
     }
 
     fun reconnectTv(tvId: String? = null) {
@@ -586,6 +627,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun closeActiveClient(updateSession: Boolean = true) {
+        tvRetryJob?.cancel()
+        tvRetryJob = null
         activeClientJob?.cancel()
         activeClientJob = null
         activeClient?.disconnect()
@@ -693,6 +736,62 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         showMessage("Remote deleted")
     }
+
+    fun exportIrBackup(uri: Uri) {
+        val remotes = _ui.value.app.remotes
+        if (remotes.isEmpty()) {
+            showMessage("There are no IR remotes to export.")
+            return
+        }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val json = IrBackupCodec.encode(
+                        remotes = remotes,
+                        appVersion = BuildConfig.VERSION_NAME,
+                        exportedAt = System.currentTimeMillis(),
+                    )
+                    val stream = getApplication<Application>().contentResolver.openOutputStream(uri)
+                        ?: throw IOException("Could not open the selected file.")
+                    stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                }
+            }
+            result.onSuccess {
+                showMessage("Exported ${remoteCount(remotes.size)}.")
+            }.onFailure {
+                showMessage("Could not export IR remotes: ${it.message ?: "unknown error"}")
+            }
+        }
+    }
+
+    fun importIrBackup(uri: Uri) {
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val stream = getApplication<Application>().contentResolver.openInputStream(uri)
+                        ?: throw IOException("Could not open the selected file.")
+                    stream.use { IrBackupCodec.decode(it) }
+                }
+            }
+            result.onSuccess { backup ->
+                val merged = mergeIrRemotes(_ui.value.app.remotes, backup.remotes)
+                updateApp { it.copy(remotes = merged.remotes) }
+                showMessage(importSummary(merged.added, merged.updated))
+            }.onFailure {
+                showMessage("Could not import IR remotes: ${it.message ?: "unknown error"}")
+            }
+        }
+    }
+
+    private fun importSummary(added: Int, updated: Int): String = when {
+        added > 0 && updated > 0 ->
+            "Imported ${remoteCount(added + updated)}: $added new, $updated updated."
+        added > 0 -> "Imported ${remoteCount(added)}."
+        else -> "Updated ${remoteCount(updated)}."
+    }
+
+    private fun remoteCount(count: Int): String =
+        if (count == 1) "1 IR remote" else "$count IR remotes"
 
     fun transmitButton(remoteId: String, buttonId: String) {
         val remote = _ui.value.app.remotes.firstOrNull { it.id == remoteId } ?: return
@@ -930,8 +1029,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // Lifecycle
     // ---------------------------------------------------------------------
 
+    fun onAppForeground() {
+        val current = _ui.value.nav.current
+        if (current is Screen.TvRemote) {
+            connectTv(current.tvId)
+        }
+    }
+
     fun onAppBackground() {
         closeActiveClient()
+        tvRetryAttempts = 0
         if (discoveryJob?.isActive == true) {
             discoveryJob?.cancel()
             discoveryJob = null
@@ -949,6 +1056,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         pairingSession?.close()
         pairingSession = null
         activeClientJob?.cancel()
+        tvRetryJob?.cancel()
         activeClient?.disconnect()
         activeClient = null
         bluetoothRemote.close()

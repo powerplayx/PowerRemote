@@ -1,5 +1,7 @@
 package com.powerremote.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +32,8 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
@@ -75,6 +79,9 @@ import com.powerremote.app.data.IrPreset
 import com.powerremote.app.data.IrRemote
 import com.powerremote.app.ir.TransmitMode
 import com.powerremote.app.ir.TransmitOutcome
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun IrRemotesScreen(
@@ -82,6 +89,12 @@ fun IrRemotesScreen(
     viewModel: AppViewModel,
 ) {
     var selectedCategory by rememberSaveable { mutableStateOf("ALL") }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri -> if (uri != null) viewModel.exportIrBackup(uri) }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> if (uri != null) viewModel.importIrBackup(uri) }
     val libraryCategories = remember(ui.presets) {
         ui.presets.map { it.category }.distinct().sortedBy { it.ordinal }
     }
@@ -129,6 +142,52 @@ fun IrRemotesScreen(
                     "${ui.app.remotes.size} saved · ${ui.app.learnedButtonCount} learned signals"
                 },
             )
+        }
+        item {
+            GlowCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Backup or transfer IR remotes",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = PrColors.TextPrimary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Export saved remotes and learned buttons to a file, then import it on another phone with an IR blaster. Import adds new remotes and updates any with the same ID.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PrColors.TextSecondary,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        SecondaryButton(
+                            text = "Export file",
+                            onClick = { exportLauncher.launch(irBackupFileName()) },
+                            icon = Icons.Rounded.FileDownload,
+                            enabled = ui.app.remotes.isNotEmpty(),
+                            modifier = Modifier.weight(1f),
+                        )
+                        SecondaryButton(
+                            text = "Import file",
+                            onClick = {
+                                importLauncher.launch(
+                                    arrayOf("application/json", "text/plain", "application/octet-stream"),
+                                )
+                            },
+                            icon = Icons.Rounded.FileUpload,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "The file contains only saved IR remotes. TV pairing keys, Wi-Fi details and other settings stay on this phone.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PrColors.TextMuted,
+                    )
+                }
+            }
         }
         if (ui.app.remotes.isEmpty()) {
             item {
@@ -221,6 +280,11 @@ fun IrRemotesScreen(
             )
         }
     }
+}
+
+private fun irBackupFileName(): String {
+    val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
+    return "PowerRemote-IR-$stamp.json"
 }
 
 @Composable

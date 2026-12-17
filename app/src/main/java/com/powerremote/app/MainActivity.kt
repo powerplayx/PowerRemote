@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         refreshLocalNetworkPermission()
         viewModel.refreshBluetooth()
+        viewModel.onAppForeground()
     }
 
     override fun onStop() {

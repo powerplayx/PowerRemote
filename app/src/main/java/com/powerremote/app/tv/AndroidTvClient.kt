@@ -165,6 +165,7 @@ class AndroidTvClient(
                 input = tls.inputStream
                 output = tls.outputStream
             }
+            Log.d(TAG, "TLS session connected to $host")
             readLoop(tls)
             if (!closedByUser && !failed) {
                 fail("The TV closed the remote connection")
@@ -188,9 +189,11 @@ class AndroidTvClient(
             val frame = try {
                 Proto.readFrame(stream)
             } catch (error: SocketTimeoutException) {
+                Log.w(TAG, "TV read timed out", error)
                 if (!closedByUser) fail("The TV stopped responding")
                 return
             } catch (error: IOException) {
+                Log.w(TAG, "TV read failed", error)
                 if (!closedByUser && !failed) fail("The connection to the TV was lost")
                 return
             } ?: run {
@@ -286,6 +289,7 @@ class AndroidTvClient(
 
     private fun handleRemoteStart(start: Map<Int, List<ProtoValue>>?) {
         val on = (start?.longValue(1) ?: 0L) != 0L
+        Log.d(TAG, "remote_start isOn=$on")
         val queued: List<ByteArray>
         synchronized(lock) {
             queued = if (!ready) {
@@ -385,6 +389,7 @@ class AndroidTvClient(
     private fun fail(message: String) {
         if (failed || closedByUser) return
         failed = true
+        Log.w(TAG, "TV session failed: $message")
         _snapshot.update {
             it.copy(
                 status = TvConnectionStatus.ERROR,

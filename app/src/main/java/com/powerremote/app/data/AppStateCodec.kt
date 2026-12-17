@@ -73,7 +73,7 @@ object AppStateCodec {
         )
     }
 
-    private fun encodeRemote(remote: IrRemote): JSONObject = JSONObject()
+    internal fun encodeRemote(remote: IrRemote): JSONObject = JSONObject()
         .put("id", remote.id)
         .put("name", remote.name)
         .put("brand", remote.brand)
@@ -82,7 +82,7 @@ object AppStateCodec {
         .put("createdAt", remote.createdAt)
         .put("buttons", JSONArray().apply { remote.buttons.forEach { put(encodeButton(it)) } })
 
-    private fun decodeRemote(json: JSONObject): IrRemote? {
+    internal fun decodeRemote(json: JSONObject): IrRemote? {
         val id = json.optString("id")
         if (id.isBlank()) return null
         val buttons = json.optJSONArray("buttons").objects().mapNotNull(::decodeButton)
