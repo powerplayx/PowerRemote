@@ -53,7 +53,8 @@ private val bottomTabs = listOf(
 
 private fun Screen.showsBottomBar(): Boolean = when (this) {
     Screen.Home, Screen.Tvs, Screen.IrRemotes, Screen.Bluetooth, Screen.Nfc -> true
-    Screen.GuidedIrSetup, Screen.Learn, Screen.Settings, is Screen.TvRemote, is Screen.IrRemoteDetail -> false
+    Screen.GuidedIrSetup, Screen.Learn, Screen.Settings, Screen.BluetoothAnalyzer,
+    is Screen.TvRemote, is Screen.IrRemoteDetail -> false
 }
 
 @Composable
@@ -185,6 +186,9 @@ fun PowerRemoteApp(
                             Screen.Bluetooth -> BluetoothRemoteScreen(
                                 ui = ui,
                                 viewModel = viewModel,
+                            )
+                            Screen.BluetoothAnalyzer -> BleAnalyzerScreen(
+                                onBack = viewModel::back,
                             )
                             Screen.Settings -> SettingsScreen(
                                 ui = ui,

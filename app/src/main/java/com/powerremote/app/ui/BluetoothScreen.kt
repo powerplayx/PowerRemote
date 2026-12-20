@@ -194,6 +194,52 @@ fun BluetoothRemoteScreen(
                 },
             )
         }
+        item {
+            GlowCard(
+                onClick = { viewModel.navigate(Screen.BluetoothAnalyzer) },
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(PrColors.CyanSoft.copy(alpha = 0.6f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.BluetoothSearching,
+                            contentDescription = null,
+                            tint = PrColors.Cyan,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Bluetooth LE analyzer",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = PrColors.TextPrimary,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "Scan nearby BLE advertisements and inspect raw data.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PrColors.TextMuted,
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = PrColors.TextMuted,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+        }
         if (bluetooth.stage == BluetoothRemoteStage.CONNECTED) {
             item {
                 BluetoothModeSwitcher(

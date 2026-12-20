@@ -67,6 +67,7 @@ sealed interface Screen {
     data object GuidedIrSetup : Screen
     data object Learn : Screen
     data object Bluetooth : Screen
+    data object BluetoothAnalyzer : Screen
     data object Nfc : Screen
     data object Settings : Screen
     data class TvRemote(val tvId: String) : Screen
@@ -91,7 +92,7 @@ data class NavState(
             Screen.Home -> Tab.HOME
             Screen.Tvs, is Screen.TvRemote -> Tab.WIFI
             Screen.IrRemotes, is Screen.IrRemoteDetail, Screen.GuidedIrSetup, Screen.Learn -> Tab.IR
-            Screen.Bluetooth -> Tab.BLUETOOTH
+            Screen.Bluetooth, Screen.BluetoothAnalyzer -> Tab.BLUETOOTH
             Screen.Nfc -> Tab.NFC
             Screen.Settings -> Tab.HOME
         }

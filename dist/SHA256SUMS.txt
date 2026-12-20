@@ -1,2 +1,2 @@
-SHA256 (PowerRemote-0.81.apk)  7260bb5e03dd36f9747cf76a3fba8d68dac2563d55e8a351dd66ca21ab24b042
-SHA256 (PowerRemote-0.81-debug.apk)  05e1bec292b32aa12f1ca2c400da7477326f5571bd4ea990b95b85feee40ad65
+SHA256 (PowerRemote-0.82.apk)  ed6e4702484d9b5fca44e4dc0dc48c39fe93f1976dc16ca114e2446e01a2c580
+SHA256 (PowerRemote-0.82-debug.apk)  c4315b4f778ad95e181cf6d3b4de71cd9918f84c8ba15289d9b57b00004691c0
